@@ -82,6 +82,7 @@ cd "$(dirname "$0")/.."
 "${LUA:-lua}" test/smoke/vendingmachine_client.lua
 "${LUA:-lua}" test/smoke/export_collisions.lua
 "${LUA:-lua}" test/smoke/providers.lua
+"${NODE:-node}" --test test/image_links.test.js
 "${LUA:-lua}" test/smoke/provider_contract.lua
 "${LUA:-lua}" test/smoke/split_stack.lua
 "${LUA:-lua}" test/smoke/transfer_replies.lua

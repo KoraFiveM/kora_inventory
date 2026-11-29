@@ -13,7 +13,7 @@ Plain-Lua smoke tests in `test/smoke/` run without a FiveM server. Run them all 
 bash test/run.sh
 ```
 
-Contract names for the qb and ox identities are pinned in `test/contracts/upstream.lua`. `python3 test/exchange_database.py` is an optional database check for player exchanges (it starts a disposable socket-only MariaDB). `tests/*.feature` are kora_qa Gherkin scenarios (`qa_feature` in the manifest). Add a test whenever shared item or slot rules or public exports change.
+`test/run.sh` also runs `node --test test/image_links.test.js` (Node 18 or newer, set `NODE` to override), which covers the image-path stub helper `server/compat/image_links.js` against a temporary folder tree. Contract names for the qb and ox identities are pinned in `test/contracts/upstream.lua`. `python3 test/exchange_database.py` is an optional database check for player exchanges (it starts a disposable socket-only MariaDB). `tests/*.feature` are kora_qa Gherkin scenarios (`qa_feature` in the manifest). Add a test whenever shared item or slot rules or public exports change.
 
 `test/smoke/access_policy.lua` reads the root `docs.md`, a legacy long-form page that is kept so that test keeps passing. The maintained documentation is this `docs/` folder.
 

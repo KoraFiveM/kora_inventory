@@ -110,6 +110,12 @@ server_scripts {
     'server/compat/qb_callbacks.lua',
     'server/compat/ox.lua',
     'server/compat/providers.lua',
+    -- Optional image-path stubs (KoraFiveM/ox_inventory, KoraFiveM/qb-inventory):
+    -- the Lua log sink, then the Node helper that links this resource's artwork
+    -- into them and starts them. Node because Lua cannot create links; last so
+    -- the conflict check above has already run. See docs/compatibility.md.
+    'server/compat/image_stubs.lua',
+    'server/compat/image_links.js',
 }
 
 client_scripts {
@@ -184,8 +190,9 @@ files {
     --
     -- '**/*' is the recursive form FiveM honours; a bare '**' matches nothing.
     'images/**/*',
-    -- Legacy consumers embed this path directly in their own NUI. The relative
-    -- directory link keeps custom artwork shared with the native image path.
+    -- The bundled legacy qb-inventory PNG set (a real folder, not a link), for
+    -- consumers that embed nui://kora_inventory/html/images. The image-path
+    -- stubs link to it for names images/ lacks (server/compat/image_links.js).
     'html/images/**/*'
 }
 

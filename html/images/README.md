@@ -33,8 +33,10 @@ is why `images/**/*` is listed in `fxmanifest.lua`. It sits outside `web/` on
 purpose: a Vite build owns everything under `web/build`, and artwork a server
 owner added must not be something `pnpm build` can delete.
 
-Legacy consumers use `nui://qb-inventory/html/images/<file>`. The manifest also
-packs `html/images/**/*` through the relative `html/images -> ../images` link,
-so both paths share the same artwork, including server-owner additions. Preserve
-that link when packaging/deploying the resource. Real FXServer file loading is
-checked separately from connected-client NUI rendering.
+This folder (`html/images/`) is a real folder holding the bundled legacy qb PNG
+set, served as `nui://kora_inventory/html/images/<file>`; it is not a link to
+`images/`. Legacy consumers that use `nui://qb-inventory/html/images/<file>` or
+`nui://ox_inventory/web/images/<item>.png` are served by the optional
+image-path stubs, which kora_inventory fills with links on every start (to
+`images/` first, and to this folder only where `images/` has no art for an
+item), so nothing is copied. See "Legacy image paths" in `docs/compatibility.md`.

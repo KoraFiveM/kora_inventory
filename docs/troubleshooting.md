@@ -23,4 +23,8 @@ sidebar_position: 11
 
 **Item art is missing.** Check that the definition's `image` filename exists in `images/`. An instance's `info.image` can name a different file there, or contain a full `https://` / `nui://` URL. The built-in UI does not use `imageUrl` or fetch CDN artwork.
 
+**Another script's NUI shows broken images from `nui://ox_inventory/...` or `nui://qb-inventory/...`.** Install the matching image-path stub (see "Legacy image paths" in [Compatibility](./compatibility.md)) and check the kora_inventory log: `image_links.synced` lists the links per stub; `image_links.permission_missing` means the `add_filesystem_permission kora_inventory write <stub>` line is missing from `server.cfg`. After adding artwork, run `restart kora_inventory`.
+
+**An image-path stub stopped after `restart ox_inventory` (or `qb-inventory`).** Expected: kora_inventory provides that name, so FXServer starts kora_inventory instead of the stub (logged as `image_links.stub_stopped`). Run `restart kora_inventory`.
+
 **`kora_inventory-migrate` says permission denied.** See [Commands and keybinds](./commands.md); a player needs both ACEs. Use the server console otherwise.
