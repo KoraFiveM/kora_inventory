@@ -2,10 +2,9 @@
 --
 -- Usage: lua5.4 tools/check_item_images.lua <images-dir> <items.lua> [<more item files>...]
 --
--- Item definitions live in kora_core (shared/items.lua, shared/upstream/items.lua,
--- shared/weapons.lua). They are plain data, so they are executed in a minimal
--- sandbox and the KoraCoreSeed.items list, QBCoreUpstream.items map and
--- KoraCoreSeed.weapons list are read back. An item
+-- Item definitions live in kora_core (shared/items.lua for items, shared/weapons.lua
+-- for weapons). They are plain data, so they are executed in a minimal sandbox and
+-- the KoraCoreSeed.items and KoraCoreSeed.weapons lists are read back. An item
 -- without an `image` falls back to <name>.<ext> for the configured extensions,
 -- exactly like the NUI resolver.
 
@@ -41,7 +40,6 @@ end
 
 local definitions = {}
 for _, def in pairs((env.KoraCoreSeed or {}).items or {}) do definitions[#definitions + 1] = def end
-for _, def in pairs((env.QBCoreUpstream or {}).items or {}) do definitions[#definitions + 1] = def end
 for _, def in ipairs((env.KoraCoreSeed or {}).weapons or {}) do definitions[#definitions + 1] = def end
 assert(#definitions > 0, 'no item definitions found in the given files')
 
