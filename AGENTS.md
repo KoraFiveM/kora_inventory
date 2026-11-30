@@ -103,4 +103,4 @@ When you add, change, or remove a feature, config option, command, export, event
 
 Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`/`slug`), relative links only between docs pages, assets inside `docs/`, fenced code blocks with a language, and no raw `<`, `>`, `{`, `}` outside code (pages are parsed as MDX). The release version comes from `fxmanifest.lua`'s `version` field.
 
-The root `docs.md` is an older long-form page. It is kept because `test/smoke/access_policy.lua` reads it; do not treat it as the source of truth, and do not delete it without updating that test.
+The root `docs.md` is an older long-form page. It is kept because `.workspace/test/smoke/access_policy.lua` reads it; do not treat it as the source of truth, and do not delete it without updating that test.

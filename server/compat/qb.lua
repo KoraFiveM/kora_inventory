@@ -516,7 +516,7 @@ end
 -- separate from kora_inventory's own flat export table. That separation is what
 -- lets GetInventory and CanAddItem keep their upstream qb-inventory return
 -- shapes here while server.lua's native exports of the same names keep theirs.
--- test/smoke/export_collisions.lua guards that separation.
+-- .workspace/test/smoke/export_collisions.lua guards that separation.
 local api = {
     GetSlotsByItem = slotsByItem,
     GetFirstSlotByItem = firstSlotByItem,

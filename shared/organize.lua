@@ -4,7 +4,7 @@
 -- a brand new slot table; server.lua then commits that table in one write under
 -- the inventory lock (a single kora_core setPath for a player, an in-place swap
 -- for a secondary inventory). Keeping the planning pure is what lets
--- test/smoke/organize.lua prove, without FXServer, that an organize can never
+-- .workspace/test/smoke/organize.lua prove, without FXServer, that an organize can never
 -- create or destroy an item.
 --
 -- Rules

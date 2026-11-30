@@ -15,7 +15,7 @@
 -- preserves kora_core as the only writer of player PlayerData.items.
 --
 -- Signatures and return shapes are pinned against ox_inventory commit
--- ce8ad4c624cacebf0b2434a3aa27b363fb4c4b06 (see test/contracts/upstream.lua).
+-- ce8ad4c624cacebf0b2434a3aa27b363fb4c4b06 (see .workspace/test/contracts/upstream.lua).
 -- Everything below that deliberately differs from that commit says so, and why,
 -- at the point of divergence -- an undocumented difference here is a silent
 -- misbehaviour in every third-party resource written against upstream.

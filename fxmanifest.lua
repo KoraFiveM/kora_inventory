@@ -97,8 +97,8 @@ server_scripts {
     -- Server-only compatibility helpers. Each builds a table which
     -- server/compat/providers.lua publishes under its provider identity; a
     -- compat module never calls exports() itself. The identities are LIVE and
-    -- their surfaces are enforced against test/contracts/upstream.lua by
-    -- test/smoke/provider_contract.lua.
+    -- their surfaces are enforced against .workspace/test/contracts/upstream.lua by
+    -- .workspace/test/smoke/provider_contract.lua.
     'server/compat/qb.lua',
     -- AddHook/AddListener registry; subscribes to the engine's hook dispatcher.
     'server/compat/qb_hooks.lua',

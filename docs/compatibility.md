@@ -7,7 +7,7 @@ sidebar_position: 7
 
 `fxmanifest.lua` declares `provide 'qb-inventory'`, `provide 'ox_inventory'` and `provide 'qb-weapons'`. Resources calling those names reach kora_inventory. The qb and ox surfaces are published as separate identities by `server/compat/providers.lua` (a namespace distinct from kora_inventory's own exports), so same-named functions keep their different upstream signatures and return shapes. A compat module never calls `exports()` itself.
 
-The exact names are pinned in `test/contracts/upstream.lua` (qb-inventory commit `5edddc3`, ox_inventory commit `ce8ad4c`) and checked by `test/smoke/provider_contract.lua`.
+The exact names are pinned in `.workspace/test/contracts/upstream.lua` (qb-inventory commit `5edddc3`, ox_inventory commit `ce8ad4c`) and checked by `.workspace/test/smoke/provider_contract.lua`.
 
 ## qb-inventory
 
@@ -23,7 +23,7 @@ Server exports: `AddHook`, `AddItem`, `AddListener`, `AddToStash`, `CanAddItem`,
 
 ## ox_inventory
 
-Server and client exports listed in `test/contracts/upstream.lua` are provided (for example `Items`, `ItemList`, `Search`, `GetItemCount`, `RegisterShop`, `RegisterStash`, `CreateTemporaryStash`, `CustomDrop`, `CreateDropFromPlayer`, `registerHook`, `removeHooks`, `useItem` on the server; `openInventory`, `closeInventory`, `Progress`, `Keyboard`, `notify` and others on the client). The client adapters map ox notification positions onto kora_lib placements (`center-left` and `center-right` keep their side but use the top edge), preserve multi-select input rows and map progress scenarios and props onto kora_lib.
+Server and client exports listed in `.workspace/test/contracts/upstream.lua` are provided (for example `Items`, `ItemList`, `Search`, `GetItemCount`, `RegisterShop`, `RegisterStash`, `CreateTemporaryStash`, `CustomDrop`, `CreateDropFromPlayer`, `registerHook`, `removeHooks`, `useItem` on the server; `openInventory`, `closeInventory`, `Progress`, `Keyboard`, `notify` and others on the client). The client adapters map ox notification positions onto kora_lib placements (`center-left` and `center-right` keep their side but use the top edge), preserve multi-select input rows and map progress scenarios and props onto kora_lib.
 
 ## qb-weapons
 

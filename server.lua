@@ -5039,7 +5039,7 @@ local api = {
 -- registerInspectionAccess) and half did not, so a caller had to know which
 -- half a given name fell in -- kora_ambulance called `registerStash` and got
 -- "No such export". Alias by reference rather than re-declaring the closure,
--- so both cases stay the same function object. test/smoke/contract.lua asserts
+-- so both cases stay the same function object. .workspace/test/smoke/contract.lua asserts
 -- the pairing, so a future one-cased addition fails the suite.
 api.phoneItemTransaction = api.PhoneItemTransaction
 api.registerStash = api.RegisterStash

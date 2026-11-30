@@ -75,7 +75,7 @@ ui_page 'web/build/index.html'
 
 ## Rebuilding the NUI (developers)
 
-The committed `web/build` folder is the runtime artifact. After editing anything under `web/src`, run `pnpm install --frozen-lockfile && pnpm typecheck && pnpm build` inside `web/` and commit the regenerated build. The plain-Lua smoke tests under `test/smoke` run without a FXServer (`test/run.sh`).
+The committed `web/build` folder is the runtime artifact. After editing anything under `web/src`, run `pnpm install --frozen-lockfile && pnpm typecheck && pnpm build` inside `web/` and commit the regenerated build. The plain-Lua smoke tests under `.workspace/test/smoke` run without a FXServer (`.workspace/test/run.sh`).
 
 ## If it does not start
 

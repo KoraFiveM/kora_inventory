@@ -459,7 +459,7 @@ qb-style aliases are also exported (`AddItem`, `RemoveItem`, `OpenInventory`,
 Every public name is reachable in **both cases** (`registerStash` and
 `RegisterStash`). Half this surface once carried a lowercase alias and half did
 not, so a caller had to know which half a name fell in;
-`test/smoke/export_collisions.lua` now asserts the pairing and that both cases
+`.workspace/test/smoke/export_collisions.lua` now asserts the pairing and that both cases
 resolve to the same function.
 
 ### Provider identities
@@ -469,15 +469,15 @@ table which `server/compat/providers.lua` publishes as
 `__cfx_export_<identity>_<name>` handlers -- a namespace separate from
 kora_inventory's own flat export table, which is what lets same-named qb and ox
 exports keep their different upstream return shapes.
-`test/smoke/provider_contract.lua` loads both realms the way FXServer does and
-asserts every name in `test/contracts/upstream.lua` is actually callable on the
+`.workspace/test/smoke/provider_contract.lua` loads both realms the way FXServer does and
+asserts every name in `.workspace/test/contracts/upstream.lua` is actually callable on the
 right identity **in the right realm**.
 
 A compat module must never call `exports()`. Doing so writes into kora_inventory's
 own flat table and silently replaces a native export for every other resource --
 `client/compat/ox.lua` did exactly that to `openInventory`/`closeInventory`, and
 because its wrappers then re-entered the export, every stash and shop open
-recursed until the client hung. `test/smoke/export_collisions.lua` covers both
+recursed until the client hung. `.workspace/test/smoke/export_collisions.lua` covers both
 realms against that.
 
 ### Reading kora_core's shared item registry
@@ -867,9 +867,9 @@ The export plans against the current inventory, validates capacity, and uses kor
 
 Cash rewards honor the configured item-backed cash authority and retain a zero ledger mirror. Nonzero cash transaction tax is currently rejected explicitly because the configurable tax collector has no durable collector transaction contract; equivalent dealer profiles require tax disabled for those rewards. Marked-bill output metadata is preserved, but the item must exist in the authoritative item registry. The receipt includes provider, operation key, citizen ID, cash, reputation delta, canonical request fingerprint and completion time.
 
-Validation: `lua test/smoke/player_exchange.lua` exercises the actual kora_core fences and inventory planners with a controlled SQL transport, including repeated/changed requests, cash items, marked bills, capacity, source reuse, unknown commits, delayed workers, offline restart recovery and ordinary writes blocked by all three fences.
+Validation: `lua .workspace/test/smoke/player_exchange.lua` exercises the actual kora_core fences and inventory planners with a controlled SQL transport, including repeated/changed requests, cash items, marked bills, capacity, source reuse, unknown commits, delayed workers, offline restart recovery and ordinary writes blocked by all three fences.
 
-Run `python3 test/exchange_database.py` for the optional database check. It starts a disposable socket-only MariaDB instance, captures the actual exchange planner SQL, and executes it with kora_sql's checked transaction runner. It verifies receipt/player atomicity, duplicate rejection after restart, precondition rollback, missing commit acknowledgements, and recovery reads waiting for older transactions. It does not exercise a connected FiveM player.
+Run `python3 .workspace/test/exchange_database.py` for the optional database check. It starts a disposable socket-only MariaDB instance, captures the actual exchange planner SQL, and executes it with kora_sql's checked transaction runner. It verifies receipt/player atomicity, duplicate rejection after restart, precondition rollback, missing commit acknowledgements, and recovery reads waiting for older transactions. It does not exercise a connected FiveM player.
 
 ## ox_inventory item data and hooks
 

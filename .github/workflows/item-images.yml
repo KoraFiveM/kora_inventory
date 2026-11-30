@@ -22,7 +22,7 @@ jobs:
       - run: sudo apt-get install -y --no-install-recommends lua5.4
       - name: Every item image exists in images/
         run: >
-          lua5.4 kora_inventory/tools/check_item_images.lua
+          lua5.4 kora_inventory/.workspace/tools/check_item_images.lua
           kora_inventory/images
           kora_core/shared/items.lua
           kora_core/shared/weapons.lua

@@ -5,7 +5,7 @@ sidebar_position: 11
 
 # Troubleshooting
 
-**Item images show a letter instead of artwork.** Check `Config.kora_inventory.ui.images.sources`; each base must be a `nui://<resource>/<path>` URL for a started resource. A missing file for a core item is a bug: run `lua5.4 tools/check_item_images.lua images <kora_core>/shared/items.lua <kora_core>/shared/weapons.lua`.
+**Item images show a letter instead of artwork.** Check `Config.kora_inventory.ui.images.sources`; each base must be a `nui://<resource>/<path>` URL for a started resource. A missing file for a core item is a bug: run `lua5.4 .workspace/tools/check_item_images.lua images <kora_core>/shared/items.lua <kora_core>/shared/weapons.lua`.
 
 **The resource refuses to start with "provider conflict".** A real `qb-inventory`, `ox_inventory` or `qb-weapons` resource is started. Stop it; kora_inventory already provides those names.
 

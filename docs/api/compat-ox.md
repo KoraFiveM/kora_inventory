@@ -8,7 +8,7 @@ sidebar_position: 22
 
 ## Server
 
-kora_inventory provides the `ox_inventory` identity so scripts written against ox_inventory's server exports keep working. Signatures and return shapes are pinned to a specific upstream commit (`test/contracts/upstream.lua`); every deliberate difference is noted where it happens. The adapter builds a table and `providers.lua` publishes it; it never touches the native `exports.kora_inventory` table.
+kora_inventory provides the `ox_inventory` identity so scripts written against ox_inventory's server exports keep working. Signatures and return shapes are pinned to a specific upstream commit (`.workspace/test/contracts/upstream.lua`); every deliberate difference is noted where it happens. The adapter builds a table and `providers.lua` publishes it; it never touches the native `exports.kora_inventory` table.
 
 Namespace: `exports.ox_inventory` · Source: `server/compat/ox.lua, server/compat/providers.lua`
 
