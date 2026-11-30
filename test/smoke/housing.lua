@@ -1,5 +1,5 @@
 local H = dofile('test/harness.lua')
-local jsonTools = dofile('../kora_core/test/mocks.lua')
+local jsonTools = dofile('test/kora_core_test.lua')('mocks.lua')
 local json = { encode = jsonTools.stableEncode, decode = jsonTools.simpleDecode }
 local function copy(value) return json.decode(json.encode(value)) end
 

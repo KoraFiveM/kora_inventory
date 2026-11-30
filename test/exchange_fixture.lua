@@ -1,6 +1,6 @@
 -- Real core fences, player funnel and inventory planner with SQL transport mocked.
 return function(database)
-    local mocks = dofile('../kora_core/test/mocks.lua').install()
+    local mocks = dofile('test/kora_core_test.lua')('mocks.lua').install()
     Kora.util.deepClone = dofile('test/deep_clone.lua')
     dofile('../kora_core/config.lua')
     for _,name in ipairs({'items','jobs','gangs','weapons','vehicles','locations'}) do dofile('../kora_core/shared/'..name..'.lua') end

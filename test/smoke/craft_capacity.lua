@@ -4,7 +4,7 @@
 local inventoryRoot = debug.getinfo(1, 'S').source:sub(2):match('^(.-)test/smoke/craft_capacity.lua$')
 local root = inventoryRoot .. '../'
 local H = dofile(inventoryRoot .. 'test/harness.lua')
-local M = dofile(root .. 'kora_core/test/mocks.lua')
+local M = dofile(inventoryRoot .. 'test/kora_core_test.lua')('mocks.lua', root .. 'kora_core/')
 local mock = M.install()
 local function core(path) return dofile(root .. 'kora_core/' .. path) end
 core('config.lua')

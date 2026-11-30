@@ -3,7 +3,7 @@
 -- funnel. Only host transport/registration is mocked; no SQL or live server.
 local core = '../kora_core/'
 local H = dofile('test/harness.lua')
-dofile(core .. 'test/mocks.lua').install()
+dofile('test/kora_core_test.lua')('mocks.lua', core).install()
 for _, path in ipairs({
     'config.lua', 'shared/items.lua', 'shared/jobs.lua', 'shared/gangs.lua',
     'shared/vehicles.lua', 'shared/weapons.lua', 'shared/locations.lua',

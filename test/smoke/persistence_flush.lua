@@ -2,7 +2,7 @@
 -- Uses actual persistence/shared code and the kora_sql consumer adapter. Driver
 -- callbacks and the FiveM host are controlled; no database or service runs.
 local H = dofile('test/harness.lua')
-dofile('../kora_core/test/mocks.lua').install() -- existing deterministic JSON codec
+dofile('test/kora_core_test.lua')('mocks.lua').install() -- existing deterministic JSON codec
 
 local function setup()
     local f = { calls = {}, threads = {} }

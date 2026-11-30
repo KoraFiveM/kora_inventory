@@ -1,7 +1,7 @@
 -- Exercise the real inventory mutation and replication funnels together.
 local H = dofile('test/harness.lua')
 local coreRoot = '../kora_core/'
-local mocks = dofile(coreRoot .. 'test/mocks.lua')
+local mocks = dofile('test/kora_core_test.lua')('mocks.lua', coreRoot)
 local mock = mocks.install()
 -- The core mock's Kora.util lacks deepClone, which shared.lua's inventory.copy calls.
 Kora.util.deepClone = dofile('test/deep_clone.lua')

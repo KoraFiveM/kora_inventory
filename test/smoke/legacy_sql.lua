@@ -1,7 +1,7 @@
 -- Actual authority, persistence and kora_sql Lua adapter with controlled durable
 -- callbacks. Exercise the fixed SQL command across hydration/save boundaries.
 local H = dofile('test/harness.lua')
-dofile('../kora_core/test/mocks.lua').install()
+dofile('test/kora_core_test.lua')('mocks.lua').install()
 
 local function record(amount)
     return { inventory_type = 'stash', inventory_id = 'policetrash', label = 'Trash', slots = 10,
