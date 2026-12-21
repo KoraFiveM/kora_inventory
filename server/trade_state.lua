@@ -2,7 +2,7 @@
 --
 -- This file has NO FX natives and no exports. Everything it needs from the
 -- world (time, players, items, locks, writes) comes in through `deps`, which
--- server/trade.lua wires to the real inventory authority and test/smoke/trade.lua
+-- server/trade.lua wires to the real inventory authority and .workspace/test/smoke/trade.lua
 -- wires to an in-memory fake. Keeping the rules here means the dupe-relevant
 -- logic (offer validation, un-ready on change, the confirm gate, commit
 -- re-validation, planning and rollback) is exercised without a server.
@@ -127,7 +127,7 @@ function TradeState.settings(raw)
 end
 
 ---Create a state machine bound to `deps`. See server/trade.lua for the real
----wiring and test/smoke/trade.lua for the in-memory one.
+---wiring and .workspace/test/smoke/trade.lua for the in-memory one.
 ---@param deps table
 ---@return table machine
 function TradeState.new(deps)

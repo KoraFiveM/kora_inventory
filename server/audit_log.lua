@@ -96,11 +96,27 @@ function auditLog.withInvoker(resource, fn, ...)
     return table.unpack(results, 2, results.n)
 end
 
----Wraps an export so its caller is captured when it enters.
-function auditLog.wrapExport(fn)
+---Wraps an export so its caller is captured when it enters. `callerArg` is the
+---argument position where kora_lib's inventory bridge (which runs inside
+---kora_lib, so it is the invoker of every migrated call) passes the real
+---calling resource. It is read only when the invoker is kora_lib; every other
+---resource's extra arguments are ignored, so the name cannot be spoofed.
+function auditLog.wrapExport(fn, callerArg)
     return function(...)
-        return auditLog.withInvoker(GetInvokingResource and GetInvokingResource() or nil, fn, ...)
+        local invoker = GetInvokingResource and GetInvokingResource() or nil
+        if callerArg and invoker == 'kora_lib' then
+            local caller = select(callerArg, ...)
+            if type(caller) == 'string' and caller ~= '' then
+                invoker = caller
+            end
+        end
+        return auditLog.withInvoker(invoker, fn, ...)
     end
+end
+
+---The caller captured for the running coroutine, or nil outside an export.
+function auditLog.captured()
+    return contexts[coroutine.running() or 'main']
 end
 
 ---The captured caller for the running coroutine, or `fallback`.

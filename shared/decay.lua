@@ -1,5 +1,5 @@
 -- Item decay / expiry: the pure maths. No state, no exports, no config reads
--- except `D.config` at the bottom, so test/smoke/decay.lua can
+-- except `D.config` at the bottom, so .workspace/test/smoke/decay.lua can
 -- drive every rule with explicit settings and a fixed clock.
 --
 -- Model (lazy, server-authoritative, no per-item timers):

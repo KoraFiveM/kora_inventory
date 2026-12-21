@@ -425,7 +425,7 @@ local function addItem(identifier, itemName, amount, slot, info, reason, isInter
     end
 
     local hooks = koraHooks()
-    local resource = GetInvokingResource and GetInvokingResource() or nil
+    local resource = inventory.auditLog and inventory.auditLog.captured() or nil
     local data
     if not isInternalMove and hooks and hooks.active('ItemAdded') then
         local definition = internal.itemDef(wanted)
@@ -482,7 +482,7 @@ local function removeItem(identifier, itemName, amount, slot, reason, isInternal
     end
 
     local hooks = koraHooks()
-    local resource = GetInvokingResource and GetInvokingResource() or nil
+    local resource = inventory.auditLog and inventory.auditLog.captured() or nil
     local data
     if not isInternalMove and hooks and hooks.active('ItemRemoved') then
         local chosen = slot or firstSlotByItem(target.items, wanted)
@@ -516,7 +516,7 @@ end
 -- separate from kora_inventory's own flat export table. That separation is what
 -- lets GetInventory and CanAddItem keep their upstream qb-inventory return
 -- shapes here while server.lua's native exports of the same names keep theirs.
--- test/smoke/export_collisions.lua guards that separation.
+-- .workspace/test/smoke/export_collisions.lua guards that separation.
 local api = {
     GetSlotsByItem = slotsByItem,
     GetFirstSlotByItem = firstSlotByItem,

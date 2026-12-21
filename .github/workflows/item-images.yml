@@ -1,0 +1,28 @@
+name: Item images
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  item-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kora_inventory
+      # Item definitions live in kora_core; the check reads them as plain data.
+      - uses: actions/checkout@v4
+        with:
+          repository: KoraFiveM/kora_core
+          ref: main
+          path: kora_core
+      - run: sudo apt-get install -y --no-install-recommends lua5.4
+      - name: Every item image exists in images/
+        run: >
+          lua5.4 kora_inventory/.workspace/tools/check_item_images.lua
+          kora_inventory/images
+          kora_core/shared/items.lua
+          kora_core/shared/weapons.lua

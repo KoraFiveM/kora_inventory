@@ -9,7 +9,7 @@ cfg.enabled = Kora.config.boolean(cfg.enabled, {
 })
 cfg.defaultAction = Kora.config.enum(cfg.defaultAction, {
     label = 'What happens to spoiled items',
-    description = 'Convert: a spoiled item becomes the item named in its rule (same slot and amount), or is removed when its rule names none. Remove: every spoiled item is simply removed. Applies the next time an item spoils.',
+    description = 'Convert: a spoiled item becomes the item named in its rule (same slot and amount), or is removed when its rule names none. Remove: every spoiled item is removed. Applies the next time an item spoils.',
     options = {
         { value = 'convert', label = 'Convert into another item when the rule names one' },
         { value = 'remove', label = 'Always remove' },

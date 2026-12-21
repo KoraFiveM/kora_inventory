@@ -326,7 +326,7 @@ end
 
 -- A cartridge identifier is deliberately unrelated to a firearm serial.  A
 -- recovered casing is linked to a weapon only by the protected police record,
--- never by simply reading an item tooltip or a client event payload.
+-- never by reading an item tooltip or a client event payload.
 local function roundId()
     return ('RD-%d-%06d-%06d'):format(os.time(), math.random(0, 999999), math.random(0, 999999))
 end

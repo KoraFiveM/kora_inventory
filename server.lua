@@ -5039,7 +5039,7 @@ local api = {
 -- registerInspectionAccess) and half did not, so a caller had to know which
 -- half a given name fell in -- kora_ambulance called `registerStash` and got
 -- "No such export". Alias by reference rather than re-declaring the closure,
--- so both cases stay the same function object. test/smoke/contract.lua asserts
+-- so both cases stay the same function object. .workspace/test/smoke/contract.lua asserts
 -- the pairing, so a future one-cased addition fails the suite.
 api.phoneItemTransaction = api.PhoneItemTransaction
 api.registerStash = api.RegisterStash
@@ -5090,8 +5090,18 @@ exports('getPersistenceStatus', getPersistenceStatus)
 exports('deleteLegacyPoliceTrash', deleteLegacyPoliceTrash)
 inventory.api = api
 
+-- One bucket per player for every request channel below; the raw events skip kora_lib's gateway,
+-- so they are limited here (needs kora_lib with Kora.guard). Config.kora_inventory.requestRateLimit.max = 0 turns it off.
+local function withinRequestRate(src)
+    local limit = config.requestRateLimit
+    if type(limit) ~= 'table' or (tonumber(limit.max) or 0) < 1 then return true end
+    local allowed = Kora.guard.rate(src, 'inventory:request', math.floor(limit.max), math.floor(tonumber(limit.window) or 10000))
+    if not allowed then Kora.guard.violation(src, 'inventory.rate') end
+    return allowed
+end
+
 RegisterNetEvent('kora_inventory:server:open', function(invType, data)
-    if GetInvokingResource() then
+    if GetInvokingResource() or not withinRequestRate(source) then
         return
     end
     local ok, result = openInventory(source, invType, data)
@@ -5126,7 +5136,7 @@ local function replyingTransfer(src, request)
 end
 inventory.replyingTransfer = replyingTransfer
 RegisterNetEvent('kora_inventory:server:transfer', function(request)
-    if GetInvokingResource() then
+    if GetInvokingResource() or not withinRequestRate(source) then
         return
     end
     local ok, result = replyingTransfer(source, request)
@@ -5135,7 +5145,7 @@ RegisterNetEvent('kora_inventory:server:transfer', function(request)
     end
 end)
 RegisterNetEvent('kora_inventory:server:intent', function(request)
-    if GetInvokingResource() then
+    if GetInvokingResource() or not withinRequestRate(source) then
         return
     end
     local ok, result = handleIntent(source, request)
@@ -5146,9 +5156,11 @@ RegisterNetEvent('kora_inventory:server:intent', function(request)
         close(source, 'give')
     end
 end)
+-- These callbacks share the request bucket above instead of kora_lib's default per-callback limit.
 Kora.callback.register('kora_inventory:server:open', function(src, invType, data)
+    if not withinRequestRate(src) then return false, 'too many requests' end
     return openInventory(src, invType, data)
-end)
+end, { rateLimit = false })
 -- Server-side time a request took, logged when it exceeds
 -- Config.kora_inventory.slowRequestMs (0 turns it off). The server answers a move
 -- in a few milliseconds; if a tester still sees seconds, this line is how to
@@ -5166,19 +5178,21 @@ local function timedRequest(action, src, handler, request)
 end
 
 Kora.callback.register('kora_inventory:server:transfer', function(src, request)
+    if not withinRequestRate(src) then return false, 'too many requests' end
     local called, ok, result, extra = timedRequest('transfer', src, replyingTransfer, request)
     if not called then
         error(ok, 0)
     end
     return ok, result, extra
-end)
+end, { rateLimit = false })
 Kora.callback.register('kora_inventory:server:intent', function(src, request)
+    if not withinRequestRate(src) then return false, 'too many requests' end
     local called, ok, result, extra = timedRequest('intent', src, handleIntent, request)
     if not called then
         error(ok, 0)
     end
     return ok, result, extra
-end)
+end, { rateLimit = false })
 
 -- Direct request transport for the bundled UI (Config.kora_inventory.ui.directTransport).
 -- One reliable event in, one out: the verdict is sent the moment the handler
@@ -5194,6 +5208,12 @@ RegisterNetEvent('kora_inventory:server:call', function(requestId, action, reque
         return
     end
     local src = source
+    if not withinRequestRate(src) then
+        if type(requestId) == 'number' then
+            TriggerClientEvent('kora_inventory:client:callResult', src, requestId, false, 'too many requests')
+        end
+        return
+    end
     if type(requestId) ~= 'number' or requestId < 1 or requestId % 1 ~= 0 or requestId > 2 ^ 31 then
         return
     end

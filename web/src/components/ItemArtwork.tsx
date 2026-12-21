@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useState } from "react"
 import { UiConfigContext } from "@/context"
-import { artworkCandidates } from "@/lib/artwork"
+import { artworkCandidates, rememberArtwork } from "@/lib/artwork"
 import type { InventoryItem } from "@/lib/types"
 
 export function ItemArtwork({ item, className }: { item: Pick<InventoryItem, "name" | "label" | "image" | "imageOverride">; className: string }) {
@@ -16,6 +16,6 @@ export function ItemArtwork({ item, className }: { item: Pick<InventoryItem, "na
     const source = candidates[attempt]
 
     return <span className={className}>{source
-        ? <img key={source} src={source} alt="" onError={() => setAttempt((current) => current + 1)} />
+        ? <img key={source} src={source} alt="" onLoad={() => rememberArtwork(item, source)} onError={() => setAttempt((current) => current + 1)} />
         : (item.label ?? item.name).slice(0, 1)}</span>
 }

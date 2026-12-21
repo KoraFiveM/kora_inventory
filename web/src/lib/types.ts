@@ -260,9 +260,9 @@ export interface UiConfig {
     /** Player trade presentation (Config.kora_inventory.trade); the server enforces all of it. */
     trade?: Partial<TradeUiConfig>
     images?: {
-        /** e.g. `nui://kora_inventory/images` */
-        localPath?: string
-        /** Tried in order for `<localPath>/<name>.<ext>`. */
+        /** Ordered bases, validated by client/ui.lua, e.g. `nui://kora_inventory/images`. */
+        sources?: string[]
+        /** Tried in order for `<source>/<name>.<ext>`. */
         extensions?: string[]
     }
 }

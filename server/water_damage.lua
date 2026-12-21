@@ -5,7 +5,7 @@
 -- the report is rate limited, which of THAT player's own pocket items are
 -- rolled, and what happens to them. The event can only hurt the sender's own
 -- items, so a spoofed report is a harm to oneself, never a way to gain or
--- change anything else; see docs/security.md.
+-- change anything else; see .workspace/docs/security.md.
 local inventoryApi = assert(KoraInventory and KoraInventory.internal, 'kora_inventory server authority must load first')
 
 local waterDamage = {}

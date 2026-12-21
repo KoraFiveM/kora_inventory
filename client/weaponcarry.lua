@@ -609,7 +609,7 @@ local function createCarried(carried)
 
     -- A configured override can name something that is not a real weapon.
     -- Kora.stream.loadWeaponAsset asserts on that, so check first: an entry
-    -- with neither a valid weapon nor a `model` simply renders nothing.
+    -- with neither a valid weapon nor a `model` renders nothing.
     if not IsWeaponValid(joaat(carried.name)) then
         return 0
     end
@@ -727,7 +727,7 @@ end)
 -- A player who leaves takes their props with them: the bag stops arriving,
 -- but the entities are attached to a ped that is about to be destroyed and
 -- would otherwise be left floating. `onPlayerDropped` covers the clean case;
--- the sweep below covers a player who simply streamed out of range and back
+-- the sweep below covers a player who streamed out of range and back
 -- as a different handle, which fires no event at all.
 RegisterNetEvent('onPlayerDropped', function(serverId)
     if type(serverId) == 'number' and serverId > 0 then

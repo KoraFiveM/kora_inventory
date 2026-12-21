@@ -433,7 +433,7 @@ if type(AddEventHandler) == 'function' then
         end
         searchGrants[source] = nil
         if reason == 'requested' then
-            -- Best effort: out of range or no longer allowed simply stays closed.
+            -- Best effort: out of range or no longer allowed stays closed.
             inventoryApi.openInventory(source, 'player', grant.target)
         end
     end)
@@ -479,7 +479,7 @@ local function evidenceOptions()
         slots = whole(containerConfig.evidence.slots) or 100,
         maxWeight = tonumber(containerConfig.evidence.maxWeight) or 150000,
         -- Persist the same policy function after hydration: serialized state
-        -- must never make evidence public simply because callbacks cannot be
+        -- must never make evidence public only because callbacks cannot be
         -- stored in JSON.
         access = function(source, inventoryRecord)
             return policy('open', source, { evidenceId = inventoryRecord.id })

@@ -314,7 +314,7 @@ function upkeep.clearJam(src)
     end)
 end
 
--- Payload-free on purpose: see docs/security.md. The weapon is resolved from
+-- Payload-free on purpose: see .workspace/docs/security.md. The weapon is resolved from
 -- the server's own equipped record, never from this event.
 RegisterNetEvent('kora_inventory:server:clearJam', function()
     if GetInvokingResource() then

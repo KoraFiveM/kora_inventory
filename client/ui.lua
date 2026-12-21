@@ -220,6 +220,48 @@ local function decayPresentation()
     }
 end
 
+local OWN_IMAGE_SOURCE = 'nui://kora_inventory/images'
+local MAX_IMAGE_SOURCES = 3
+
+-- Ordered artwork bases for the NUI. Only `nui://<resource>/<path>` is accepted
+-- (https:// only with allowRemote); the deprecated `localPath` is kept one
+-- release as the first source. kora_inventory's own art is used only when no
+-- valid source remains.
+local function imageConfig(ui)
+    local images = ui.images or {}
+    local allowRemote = images.allowRemote == true
+    local candidates = { images.localPath }
+    for _, base in ipairs(images.sources or {}) do
+        candidates[#candidates + 1] = base
+    end
+
+    local sources, seen = {}, {}
+    for _, base in ipairs(candidates) do
+        if type(base) == 'string' then
+            base = base:gsub('/+$', '')
+            local valid = not base:find('..', 1, true)
+                and (base:match('^nui://[%w_%-]+/[%w_%-/%.]*$') or (allowRemote and base:match('^https://[%w_%-%./]+$')))
+            if valid and not seen[base] and #sources < MAX_IMAGE_SOURCES then
+                seen[base] = true
+                sources[#sources + 1] = base
+            end
+        end
+    end
+    if #sources == 0 then
+        sources[1] = OWN_IMAGE_SOURCE
+    end
+
+    return { sources = sources, extensions = images.extensions }
+end
+
+-- First configured artwork URL for an item name, for other resources' NUIs
+-- (consumed through Kora.bridge.imageUrl in kora_lib).
+exports('imageUrl', function(name)
+    if type(name) ~= 'string' or not name:match('^[%w_%-]+$') then return nil end
+    local images = imageConfig(Config.kora_inventory.ui or {})
+    return ('%s/%s.%s'):format(images.sources[1], name, (images.extensions or {})[1] or 'webp')
+end)
+
 -- The presentation half of Config.kora_inventory, and the ONLY config that crosses
 -- into the browser. Sent as a whole table rather than folded into the theme
 -- tokens (which are CSS custom properties, not structured data), and re-sent on
@@ -269,7 +311,7 @@ local function pushConfig()
         directTransport = directTransport(),
         -- Read on every push so a live config change applies on the next open.
         scale = Kora.util.clamp(tonumber(ui.scale) or 1.0, 0.5, 2.0),
-        images = ui.images,
+        images = imageConfig(ui),
         -- Item decay presentation (the server decides which items carry `decay`).
         decay = decayPresentation(),
         inspectorDecimals = Kora.util.clamp(math.floor(tonumber((Config.Inspector or {}).decimals) or 1), 0, 3),

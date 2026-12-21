@@ -36,9 +36,9 @@ const STUBS = Object.freeze({
     // <item name>.png some scripts build by hand.
     'qb-inventory': Object.freeze({ folder: 'html/images', definitionImages: true }),
 });
-// kora_inventory's artwork folders, best first: images/ is what kora's own UI
-// shows; html/images is the bundled legacy qb PNG set and only fills gaps.
-const SOURCES = Object.freeze(['images', 'html/images']);
+// kora_inventory's artwork folders, best first. images/ is the only copy of
+// item artwork (html/images was removed), so it is the only source.
+const SOURCES = Object.freeze(['images']);
 // Same order as the default Config.kora_inventory.ui.images.extensions.
 const EXTENSIONS = Object.freeze(['webp', 'png', 'gif', 'jpg']);
 const IMAGE_FILE = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:webp|png|gif|jpe?g|svg|bmp)$/i;
