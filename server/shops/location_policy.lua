@@ -31,9 +31,13 @@ function isAtApprovedShopLocation(shop, source, notAtLocationReason)
 
     local nearest = Kora.util.nearest(candidates, GetEntityCoords(ped), {
         radius = tonumber(shop.interactionDistance) or 2.25,
-        bucketOf = function(location) return location.bucket end,
+        bucketOf = function(location)
+            return location.bucket
+        end,
         bucket = GetPlayerRoutingBucket(source),
-        coordsOf = function(location) return location end,
+        coordsOf = function(location)
+            return location
+        end,
     })
 
     if nearest then

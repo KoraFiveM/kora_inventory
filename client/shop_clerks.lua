@@ -2,13 +2,11 @@
 -- invincible clerk behind each counter that plays a scenario (clipboard by
 -- default) and opens the shop through kora_target. Presentation only: the
 -- server still validates the counter position and bucket before every open.
---
 -- A location gets a clerk when it has a `ped` spot ({ x, y, z, heading }, z =
 -- floor height) and Config.ShopClerks.enabled is on. Ammu-Nation has its own
 -- shopkeeper system (shop.shopkeeper, client/shops/ammunation.lua) and is skipped
 -- here, but KoraInventory.shopHasClerk still reports its shopkeepers so the
 -- floating label is dropped there too.
---
 -- Cost: one Kora.zones sphere per clerk (Config.ShopClerks.radius). The ped
 -- exists only while the player is inside that sphere and is deleted when they
 -- leave; there is no polling thread. Everything is cleaned up when the
@@ -22,20 +20,32 @@ local clerks = {} -- one record per clerk { zone, spot, shop, location, inside, 
 
 local function clerkConfig()
     local config = Config.ShopClerks
-    if type(config) ~= 'table' or config.enabled ~= true then return nil end
+    if type(config) ~= 'table' or config.enabled ~= true then
+        return nil
+    end
     return config
 end
 
 -- Returns the resolved clerk settings for a location, or nil when it has none.
 local function resolveClerk(shop, location)
     local config = clerkConfig()
-    if not config then return nil end
-    if type(shop) ~= 'table' or shop.enabled == false or shop.shopkeeper ~= nil then return nil end
+    if not config then
+        return nil
+    end
+    if type(shop) ~= 'table' or shop.enabled == false or shop.shopkeeper ~= nil then
+        return nil
+    end
     local shopOptions = shop.clerk
-    if shopOptions == false or (type(shopOptions) == 'table' and shopOptions.enabled == false) then return nil end
-    if location.clerk == false or type(location.ped) ~= 'table' then return nil end
+    if shopOptions == false or (type(shopOptions) == 'table' and shopOptions.enabled == false) then
+        return nil
+    end
+    if location.clerk == false or type(location.ped) ~= 'table' then
+        return nil
+    end
     local ped = location.ped
-    if type(ped.x) ~= 'number' or type(ped.y) ~= 'number' or type(ped.z) ~= 'number' then return nil end
+    if type(ped.x) ~= 'number' or type(ped.y) ~= 'number' or type(ped.z) ~= 'number' then
+        return nil
+    end
     shopOptions = type(shopOptions) == 'table' and shopOptions or {}
     return {
         x = ped.x,
@@ -53,7 +63,9 @@ end
 -- `shopkeeperUnlessStarted` still counts: that resource supplies the clerk there.
 local function hasShopkeeper(shop, location)
     local options = shop.shopkeeper
-    if type(options) ~= 'table' or options.enabled == false then return false end
+    if type(options) ~= 'table' or options.enabled == false then
+        return false
+    end
     return location.shopkeeper ~= false and type(location.ped) == 'table'
 end
 
@@ -61,8 +73,12 @@ end
 -- clerk (this file) or an Ammu-Nation shopkeeper. shop_hints uses it to drop the
 -- floating label (Config.ShopClerks.showLabel) at ped-served counters.
 function KoraInventory.shopHasClerk(shop, location)
-    if type(shop) ~= 'table' or type(location) ~= 'table' or shop.enabled == false then return false end
-    if shop.shopkeeper ~= nil then return hasShopkeeper(shop, location) end
+    if type(shop) ~= 'table' or type(location) ~= 'table' or shop.enabled == false then
+        return false
+    end
+    if shop.shopkeeper ~= nil then
+        return hasShopkeeper(shop, location)
+    end
     return resolveClerk(shop, location) ~= nil
 end
 
@@ -75,10 +91,14 @@ end
 
 local function removeClerk(location)
     local state = active[location]
-    if not state then return end
+    if not state then
+        return
+    end
     active[location] = nil
     if state.targetId then
-        pcall(function() exports.kora_target:removeEntity(state.entity, state.targetId) end)
+        pcall(function()
+            exports.kora_target:removeEntity(state.entity, state.targetId)
+        end)
     end
     if state.entity and DoesEntityExist(state.entity) then
         Kora.entities.remove(state.entity)
@@ -95,7 +115,9 @@ local function spawnClerk(record)
         heading = settings.heading,
     }, { preset = 'static' })
     -- The player may have left (or the resource be stopping) while the model streamed.
-    if not entity then return end
+    if not entity then
+        return
+    end
     if not record.inside or record.removed then
         Kora.entities.remove(entity)
         return
@@ -125,20 +147,27 @@ local function registerClerks()
         for _, location in ipairs(type(shop) == 'table' and shop.locations or {}) do
             local settings = resolveClerk(shop, location)
             if settings then
-                local record = { settings = settings, shop = shop, location = location, inside = false, spawning = false }
+                local record =
+                    { settings = settings, shop = shop, location = location, inside = false, spawning = false }
                 record.zone = Kora.zones.sphere({
                     coords = vector3(settings.x, settings.y, settings.z),
                     radius = settings.radius,
                     onEnter = function()
                         record.inside = true
-                        if record.spawning or active[location] then return end
+                        if record.spawning or active[location] then
+                            return
+                        end
                         record.spawning = true
                         -- Model streaming yields; zone callbacks must not.
                         CreateThread(function()
                             local ok, err = pcall(spawnClerk, record)
                             record.spawning = false
                             if not ok then
-                                Kora.logging.warn('shops.clerk_spawn_failed', 'Shop clerk could not be spawned', { error = tostring(err) })
+                                Kora.logging.warn(
+                                    'shops.clerk_spawn_failed',
+                                    'Shop clerk could not be spawned',
+                                    { error = tostring(err) }
+                                )
                             end
                         end)
                     end,
@@ -159,12 +188,16 @@ AddEventHandler('onClientResourceStop', function(resource)
     if resource == GetCurrentResourceName() then
         for _, record in ipairs(clerks) do
             record.removed = true
-            if record.zone then record.zone.remove() end
+            if record.zone then
+                record.zone.remove()
+            end
             removeClerk(record.location)
         end
         clerks = {}
     elseif resource == 'kora_target' then
         -- kora_target drops its registrations on stop; forget the stale IDs.
-        for _, state in pairs(active) do state.targetId = nil end
+        for _, state in pairs(active) do
+            state.targetId = nil
+        end
     end
 end)

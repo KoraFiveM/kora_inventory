@@ -1,9 +1,13 @@
 -- /config editor schema for the two-sided player trade window.
-if not (Kora and Kora.config and Kora.config.adopt) then return end
+if not (Kora and Kora.config and Kora.config.adopt) then
+    return
+end
 local cfg = Config.kora_inventory
 local trade = cfg.trade
 -- An older config.lua without the block: the code falls back to its defaults.
-if type(trade) ~= 'table' then return end
+if type(trade) ~= 'table' then
+    return
+end
 
 trade.enabled = Kora.config.boolean(trade.enabled, {
     label = 'Enable player trading',

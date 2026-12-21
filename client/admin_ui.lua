@@ -1,5 +1,4 @@
 -- /invaudit overlay bridge. Presentation only.
---
 -- This is NOT an inventory session: it has no token, lease or inventory. The
 -- server opens it with `kora_inventory:client:auditOpen` (after its own ACE
 -- check) and every page of data is fetched through the server callback

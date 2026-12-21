@@ -1,9 +1,7 @@
 -- qb-inventory server-realm net event and callback bridge.
---
 -- Upstream qb-inventory drives its UI entirely over net events, so a stock
 -- third-party script talks to those names rather than to exports. Registering
 -- them is what makes an unmodified qb-inventory dependant work here.
---
 -- SECURITY: none of these accept inventory contents from the client. Upstream's
 -- SetInventoryData is a move/split/swap engine that trusts the client's
 -- inventory ids; here it is translated onto kora_inventory's own validated
@@ -15,8 +13,10 @@
 -- replacement path, and that stays true.
 
 local inventory = assert(KoraInventory, 'kora_inventory authority missing')
-local internal =
-    assert(inventory and inventory.internal, 'kora_inventory internal authority must load before qb event compatibility')
+local internal = assert(
+    inventory and inventory.internal,
+    'kora_inventory internal authority must load before qb event compatibility'
+)
 local api = assert(inventory.api, 'kora_inventory api must load before qb event compatibility')
 
 local function invokedByResource()

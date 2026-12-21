@@ -26,7 +26,9 @@ local targets = KoraInventory.shopLocationTargets(shop, function(location)
             icon = 'wine',
             onSelect = openLiquorStore,
             -- The clerk ped offers the same option while it is spawned.
-            canInteract = function() return not KoraInventory.shopClerkActive(location) end,
+            canInteract = function()
+                return not KoraInventory.shopClerkActive(location)
+            end,
         },
     }
 end)
@@ -44,23 +46,21 @@ AddEventHandler('onClientResourceStop', function(resource)
     end
 end)
 
-KoraInventory.shopLocationBlips(shop, 'Config.kora_inventory.shops.liquorstore.blip.category',
-    function(location)
-        return {
-            sprite = shop.blip.sprite,
-            color = shop.blip.color,
-            scale = shop.blip.scale,
-            shortRange = shop.blip.shortRange,
-            category = shop.blip.category,
-            name = location.name,
-            info = shop.blip.info,
-        }
-    end,
-    function(location)
-        return {
-            title = location.name,
-            rows = {
-                { kind = 'wrappedText', value = "Browse this store's available drinks and supplies." },
-            },
-        }
-    end)
+KoraInventory.shopLocationBlips(shop, 'Config.kora_inventory.shops.liquorstore.blip.category', function(location)
+    return {
+        sprite = shop.blip.sprite,
+        color = shop.blip.color,
+        scale = shop.blip.scale,
+        shortRange = shop.blip.shortRange,
+        category = shop.blip.category,
+        name = location.name,
+        info = shop.blip.info,
+    }
+end, function(location)
+    return {
+        title = location.name,
+        rows = {
+            { kind = 'wrappedText', value = "Browse this store's available drinks and supplies." },
+        },
+    }
+end)

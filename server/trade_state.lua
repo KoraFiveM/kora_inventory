@@ -1,12 +1,10 @@
 -- Two-player confirmed trade: the pure state machine and the atomic commit.
---
 -- This file has NO FX natives and no exports. Everything it needs from the
 -- world (time, players, items, locks, writes) comes in through `deps`, which
 -- server/trade.lua wires to the real inventory authority and .workspace/test/smoke/trade.lua
 -- wires to an in-memory fake. Keeping the rules here means the dupe-relevant
 -- logic (offer validation, un-ready on change, the confirm gate, commit
 -- re-validation, planning and rollback) is exercised without a server.
---
 -- Security model, in one place:
 --   * An offer is a REFERENCE { slot, amount } to the offerer's own inventory,
 --     remembered with the item's name and metadata. Nothing moves until commit.
@@ -670,9 +668,13 @@ function TradeState.new(deps)
         for _, offer in ipairs(side.offers) do
             local expected = snap.slots[offer.slot]
             local item = items[offer.slot]
-            if not expected or type(item) ~= 'table' or item.name ~= expected.name
+            if
+                not expected
+                or type(item) ~= 'table'
+                or item.name ~= expected.name
                 or tonumber(item.amount) ~= tonumber(expected.amount)
-                or not TradeState.same(metadataOf(item), expected.info) then
+                or not TradeState.same(metadataOf(item), expected.info)
+            then
                 return 'offered item changed'
             end
             local problem = offerProblem(src, items, offer)
@@ -699,7 +701,8 @@ function TradeState.new(deps)
                 if not item or item.amount < offer.amount then
                     return nil, 'offered item changed'
                 end
-                legs[src][#legs[src] + 1] = { slot = offer.slot, name = item.name, amount = offer.amount, info = copy(metadataOf(item)) }
+                legs[src][#legs[src] + 1] =
+                    { slot = offer.slot, name = item.name, amount = offer.amount, info = copy(metadataOf(item)) }
                 if item.amount == offer.amount then
                     draft.items[offer.slot] = nil
                 else
@@ -733,8 +736,10 @@ function TradeState.new(deps)
             for _, leg in ipairs(legs[src]) do
                 local added, addErr = deps.draftAdd(draft, leg.name, leg.amount, copy(leg.info))
                 if not added then
-                    return nil, (addErr == 'over weight' or addErr == 'no free slot')
-                        and ('partner cannot carry that: ' .. addErr) or (addErr or 'cannot receive item')
+                    return nil,
+                        (addErr == 'over weight' or addErr == 'no free slot')
+                                and ('partner cannot carry that: ' .. addErr)
+                            or (addErr or 'cannot receive item')
                 end
             end
             local cash = trade.sides[src].cash or 0
@@ -752,10 +757,14 @@ function TradeState.new(deps)
         local out = {}
         local highest = maxSlot
         for slot in pairs(original) do
-            if type(slot) == 'number' and slot > highest then highest = slot end
+            if type(slot) == 'number' and slot > highest then
+                highest = slot
+            end
         end
         for slot in pairs(draft) do
-            if type(slot) == 'number' and slot > highest then highest = slot end
+            if type(slot) == 'number' and slot > highest then
+                highest = slot
+            end
         end
         for slot = 1, highest do
             if not TradeState.same(original[slot], draft[slot]) then
@@ -782,7 +791,11 @@ function TradeState.new(deps)
             local restored, err = safeWrite(entry.src, entry.slot, copy(originals[entry.src][entry.slot]))
             if not restored then
                 ok = false
-                log('error', 'trade rollback write failed', { source = entry.src, slot = entry.slot, error = tostring(err) })
+                log(
+                    'error',
+                    'trade rollback write failed',
+                    { source = entry.src, slot = entry.slot, error = tostring(err) }
+                )
             end
         end
         return ok
@@ -907,7 +920,10 @@ function TradeState.new(deps)
         if deps.afterCommit then
             pcall(deps.afterCommit, handle, true)
         end
-        return true, nil, false, { legs = legs, cash = { [trade.a] = trade.sides[trade.a].cash, [trade.b] = trade.sides[trade.b].cash } }
+        return true,
+            nil,
+            false,
+            { legs = legs, cash = { [trade.a] = trade.sides[trade.a].cash, [trade.b] = trade.sides[trade.b].cash } }
     end
 
     function commit(trade)

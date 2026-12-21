@@ -70,37 +70,193 @@ end
 -- Keep the locale push delayed on client startup so it cannot reach the page
 -- before that listener exists.
 local UI_LOCALE_KEYS = {
-    'inventory_label', 'slot_item', 'slot_number', 'split_amount', 'drop_amount', 'amount', 'all', 'durability', 'weight', 'price', 'empty_slot', 'received', 'purchased', 'removed', 'used', 'updated',
-    'item_receipts', 'hotbar', 'release_to_drop', 'drag_out_to_drop', 'updating_inventory',
-    'cannot_drop', 'action_rejected', 'inventory_timeout', 'too_many_moves', 'item_unavailable',
-    'shop_player_only', 'shop_read_only', 'choose_split_amount', 'no_empty_slot', 'no_other_inventory', 'no_room_other',
-    'use_player_item_only', 'shop_item_unavailable', 'no_destination_slot',
-    'player_slot_rejects_shop_item', 'filter_selected_item', 'filter_items', 'filter_all', 'filter_weapons', 'filter_ammo', 'filter_consumables', 'filter_other', 'transfer_open',
-    'personal_inventory', 'dock_tabs', 'dock_tab_pockets', 'dock_tab_items', 'close_inventory', 'selected_item_actions', 'selected',
-    'select_an_item', 'copy_item_details', 'copied', 'copy_failed', 'copy',
-    'close_item_drawer', 'shop_item', 'quantity_to_buy', 'amount_to_move', 'use_item',
-    'open_container', 'buy_amount_price', 'give_amount', 'no_item_description', 'item_inspector', 'inspect_item',
-    'no_secondary_inventory', 'open_secondary_inventory', 'hidden_by_search',
+    'inventory_label',
+    'slot_item',
+    'slot_number',
+    'split_amount',
+    'drop_amount',
+    'amount',
+    'all',
+    'durability',
+    'weight',
+    'price',
+    'empty_slot',
+    'received',
+    'purchased',
+    'removed',
+    'used',
+    'updated',
+    'item_receipts',
+    'hotbar',
+    'release_to_drop',
+    'drag_out_to_drop',
+    'updating_inventory',
+    'cannot_drop',
+    'action_rejected',
+    'inventory_timeout',
+    'too_many_moves',
+    'item_unavailable',
+    'shop_player_only',
+    'shop_read_only',
+    'choose_split_amount',
+    'no_empty_slot',
+    'no_other_inventory',
+    'no_room_other',
+    'use_player_item_only',
+    'shop_item_unavailable',
+    'no_destination_slot',
+    'player_slot_rejects_shop_item',
+    'filter_selected_item',
+    'filter_items',
+    'filter_all',
+    'filter_weapons',
+    'filter_ammo',
+    'filter_consumables',
+    'filter_other',
+    'transfer_open',
+    'personal_inventory',
+    'dock_tabs',
+    'dock_tab_pockets',
+    'dock_tab_items',
+    'close_inventory',
+    'selected_item_actions',
+    'selected',
+    'select_an_item',
+    'copy_item_details',
+    'copied',
+    'copy_failed',
+    'copy',
+    'close_item_drawer',
+    'shop_item',
+    'quantity_to_buy',
+    'amount_to_move',
+    'use_item',
+    'open_container',
+    'buy_amount_price',
+    'give_amount',
+    'no_item_description',
+    'item_inspector',
+    'inspect_item',
+    'no_secondary_inventory',
+    'open_secondary_inventory',
+    'hidden_by_search',
     'select_item_help',
-    'split_dialog', 'split_title', 'move_how_many', 'cancel', 'split',
-    'quick_amounts', 'quick_slots', 'quick_slot_item', 'quick_slot_empty', 'quick_slot_pinned',
-    'quick_slot_unpin', 'quick_slot_pin_failed', 'quick_drawer_collapse', 'quick_drawer_expand', 'loadout', 'quick_slot_loaded', 'quick_slot_mags', 'item_menu', 'menu_use', 'menu_split', 'menu_drop',
-    'menu_give', 'menu_copy', 'menu_ammo_info', 'ammo_info', 'ammo_takes', 'ammo_loaded',
-    'ammo_rounds_value', 'ammo_rounds_per_item', 'ammo_fits', 'ammo_type', 'jammed',
-    'sort_panel', 'stack_panel', 'panel_search', 'panel_search_placeholder',
-    'controls_show', 'controls_hide', 'tip_controls',
-    'tips_title', 'tip_next', 'tip_got_it', 'tip_drag_drop', 'tip_quick_transfer', 'tip_modifier_drag',
-    'tip_right_click_split', 'tip_right_click_menu', 'tip_quick_slot', 'tip_organize', 'tip_layout',
-    'combine', 'combine_title', 'combine_items',
-    'closed_bag', 'closed', 'open_bag', 'water_damaged',
-    'decay_expires_in', 'decay_spoiled',
+    'split_dialog',
+    'split_title',
+    'move_how_many',
+    'cancel',
+    'split',
+    'quick_amounts',
+    'quick_slots',
+    'quick_slot_item',
+    'quick_slot_empty',
+    'quick_slot_pinned',
+    'quick_slot_unpin',
+    'quick_slot_pin_failed',
+    'quick_drawer_collapse',
+    'quick_drawer_expand',
+    'loadout',
+    'quick_slot_loaded',
+    'quick_slot_mags',
+    'item_menu',
+    'menu_use',
+    'menu_split',
+    'menu_drop',
+    'menu_give',
+    'menu_copy',
+    'menu_ammo_info',
+    'ammo_info',
+    'ammo_takes',
+    'ammo_loaded',
+    'ammo_rounds_value',
+    'ammo_rounds_per_item',
+    'ammo_fits',
+    'ammo_type',
+    'jammed',
+    'sort_panel',
+    'stack_panel',
+    'panel_search',
+    'panel_search_placeholder',
+    'controls_show',
+    'controls_hide',
+    'tip_controls',
+    'tips_title',
+    'tip_next',
+    'tip_got_it',
+    'tip_drag_drop',
+    'tip_quick_transfer',
+    'tip_modifier_drag',
+    'tip_right_click_split',
+    'tip_right_click_menu',
+    'tip_quick_slot',
+    'tip_organize',
+    'tip_layout',
+    'combine',
+    'combine_title',
+    'combine_items',
+    'closed_bag',
+    'closed',
+    'open_bag',
+    'water_damaged',
+    'decay_expires_in',
+    'decay_spoiled',
     -- Admin audit viewer and omnipack search (client/admin_ui.lua, InventoryPanel).
-    'audit_title', 'audit_close', 'audit_filter_player', 'audit_filter_item', 'audit_filter_resource', 'audit_range', 'audit_range_1h', 'audit_range_24h', 'audit_range_7d', 'audit_search', 'audit_top_resources', 'audit_top_items', 'audit_col_time', 'audit_col_action', 'audit_col_player', 'audit_col_item', 'audit_col_amount', 'audit_col_inventory', 'audit_col_resource', 'audit_col_reason', 'audit_empty', 'audit_loading', 'audit_prev', 'audit_next', 'audit_page', 'audit_error', 'audit_memory_only', 'omnipack_search', 'omnipack_show_more', 'omnipack_empty',
-    'trade', 'trade_request', 'trade_you_offer', 'trade_they_offer', 'trade_cash', 'trade_cash_balance',
-    'trade_set_cash', 'trade_ready', 'trade_unready', 'trade_confirm', 'trade_cancel', 'trade_waiting',
-    'trade_partner_ready', 'trade_partner_not_ready', 'trade_partner_confirmed', 'trade_countdown',
-    'trade_locked', 'trade_drop_here', 'trade_remove_offer', 'trade_offer_amount', 'trade_offer',
-    'trade_empty_offer', 'trade_nothing_offered', 'trade_you_ready', 'trade_you_confirmed', 'trade_ends_in',
+    'audit_title',
+    'audit_close',
+    'audit_filter_player',
+    'audit_filter_item',
+    'audit_filter_resource',
+    'audit_range',
+    'audit_range_1h',
+    'audit_range_24h',
+    'audit_range_7d',
+    'audit_search',
+    'audit_top_resources',
+    'audit_top_items',
+    'audit_col_time',
+    'audit_col_action',
+    'audit_col_player',
+    'audit_col_item',
+    'audit_col_amount',
+    'audit_col_inventory',
+    'audit_col_resource',
+    'audit_col_reason',
+    'audit_empty',
+    'audit_loading',
+    'audit_prev',
+    'audit_next',
+    'audit_page',
+    'audit_error',
+    'audit_memory_only',
+    'omnipack_search',
+    'omnipack_show_more',
+    'omnipack_empty',
+    'trade',
+    'trade_request',
+    'trade_you_offer',
+    'trade_they_offer',
+    'trade_cash',
+    'trade_cash_balance',
+    'trade_set_cash',
+    'trade_ready',
+    'trade_unready',
+    'trade_confirm',
+    'trade_cancel',
+    'trade_waiting',
+    'trade_partner_ready',
+    'trade_partner_not_ready',
+    'trade_partner_confirmed',
+    'trade_countdown',
+    'trade_locked',
+    'trade_drop_here',
+    'trade_remove_offer',
+    'trade_offer_amount',
+    'trade_offer',
+    'trade_empty_offer',
+    'trade_nothing_offered',
+    'trade_you_ready',
+    'trade_you_confirmed',
+    'trade_ends_in',
     'trade_offered',
 }
 
@@ -143,10 +299,14 @@ end
 local LAYOUT_IDS = { 'classic', 'loadout', 'compact', 'dock' }
 local LAYOUT_LABELS = { classic = 'Classic', loadout = 'Loadout', compact = 'Compact', dock = 'Dock' }
 local LAYOUT_KNOWN = {}
-for _, id in ipairs(LAYOUT_IDS) do LAYOUT_KNOWN[id] = true end
+for _, id in ipairs(LAYOUT_IDS) do
+    LAYOUT_KNOWN[id] = true
+end
 
 local function knownLayout(value)
-    if type(value) == 'string' and LAYOUT_KNOWN[value] then return value end
+    if type(value) == 'string' and LAYOUT_KNOWN[value] then
+        return value
+    end
     return nil
 end
 
@@ -165,8 +325,12 @@ local function allowedLayouts()
         allowed[id] = configured[id] ~= false
     end
     local any = false
-    for _, id in ipairs(LAYOUT_IDS) do any = any or allowed[id] end
-    if not any then allowed.classic = true end
+    for _, id in ipairs(LAYOUT_IDS) do
+        any = any or allowed[id]
+    end
+    if not any then
+        allowed.classic = true
+    end
     return allowed
 end
 
@@ -194,7 +358,7 @@ local function organizeConfig()
 end
 
 local function tipsConfig()
-    local tips = ((Config.kora_inventory.ui or {}).tips)
+    local tips = (Config.kora_inventory.ui or {}).tips
     tips = type(tips) == 'table' and tips or {}
     return {
         enabled = tips.enabled ~= false,
@@ -240,7 +404,9 @@ local function imageConfig(ui)
         if type(base) == 'string' then
             base = base:gsub('/+$', '')
             local valid = not base:find('..', 1, true)
-                and (base:match('^nui://[%w_%-]+/[%w_%-/%.]*$') or (allowRemote and base:match('^https://[%w_%-%./]+$')))
+                and (
+                    base:match('^nui://[%w_%-]+/[%w_%-/%.]*$') or (allowRemote and base:match('^https://[%w_%-%./]+$'))
+                )
             if valid and not seen[base] and #sources < MAX_IMAGE_SOURCES then
                 seen[base] = true
                 sources[#sources + 1] = base
@@ -257,7 +423,9 @@ end
 -- First configured artwork URL for an item name, for other resources' NUIs
 -- (consumed through Kora.bridge.imageUrl in kora_lib).
 exports('imageUrl', function(name)
-    if type(name) ~= 'string' or not name:match('^[%w_%-]+$') then return nil end
+    if type(name) ~= 'string' or not name:match('^[%w_%-]+$') then
+        return nil
+    end
     local images = imageConfig(Config.kora_inventory.ui or {})
     return ('%s/%s.%s'):format(images.sources[1], name, (images.extensions or {})[1] or 'webp')
 end)
@@ -267,7 +435,6 @@ end)
 -- tokens (which are CSS custom properties, not structured data), and re-sent on
 -- every session open so a UI that reloaded mid-session is never left rendering
 -- defaults.
---
 -- hotbarSlots is included because the NUI draws the hotbar boundary and cannot
 -- know where it is otherwise; it stays a read of the same single source
 -- client/hotbar.lua binds its keys from, so the outline and the keys cannot
@@ -365,7 +532,10 @@ local UI_ID = 'inventory'
 
 local function defaultPlayerLayout()
     return {
-        x = 0, y = 0, scale = 1, placed = false,
+        x = 0,
+        y = 0,
+        scale = 1,
+        placed = false,
         playerSide = 'left',
         useForTransfer = uiConfig().playerLayoutTransfer == true,
         -- nil: the server's Config.kora_inventory.ui.layout applies.
@@ -376,7 +546,9 @@ local playerLayout = defaultPlayerLayout()
 
 local function clampNumber(value, min, max, fallback)
     value = tonumber(value)
-    if not value or value ~= value then return fallback end
+    if not value or value ~= value then
+        return fallback
+    end
     return math.max(min, math.min(max, value))
 end
 
@@ -393,7 +565,8 @@ local function setPlayerLayout(layout)
             scale = clampNumber(layout.scale, 0.75, 1.25, 1),
             placed = layout.placed == true,
             playerSide = settings.playerSide == 'right' and 'right' or 'left',
-            useForTransfer = type(settings.useForTransfer) == 'boolean' and settings.useForTransfer or defaults.useForTransfer,
+            useForTransfer = type(settings.useForTransfer) == 'boolean' and settings.useForTransfer
+                or defaults.useForTransfer,
             -- Whitelisted here; the page also checks it against the allowed set.
             layout = knownLayout(settings.layout),
         }
@@ -503,7 +676,11 @@ AddEventHandler('kora_inventory:ui:hotbarShow', function(payload)
     -- Config.kora_inventory.quickSlots.inHotbarHud is off.
     local quick = KoraInventory and KoraInventory.quickSlotsClient
     local quickSettings = Config.kora_inventory.quickSlots
-    if quick and quick.hud and type(quickSettings) == 'table' and quickSettings.enabled ~= false
+    if
+        quick
+        and quick.hud
+        and type(quickSettings) == 'table'
+        and quickSettings.enabled ~= false
         and quickSettings.inHotbarHud ~= false
     then
         payload.quick = quick.hud()
@@ -569,7 +746,8 @@ end)
 -- Refusals about a session that has just been closed or reopened, and the same
 -- refusal repeated for a burst of identical requests, are noise: the player
 -- sees one notice per distinct problem.
-local STALE_REASONS = { ['invalid session'] = true, ['stale session'] = true, ['no active session'] = true, ['session expired'] = true }
+local STALE_REASONS =
+    { ['invalid session'] = true, ['stale session'] = true, ['no active session'] = true, ['session expired'] = true }
 local STALE_WINDOW, REPEAT_WINDOW = 3000, 1500
 local lastNotice = { reason = nil, at = 0 }
 
@@ -721,7 +899,10 @@ RegisterNUICallback('kora_inventory:nui:intent', function(data, cb)
                 return
             end
             delivered = true
-            send('kora_inventory:nui:intentResult', { requestId = requestId, ok = ok == true, error = ok and nil or err })
+            send(
+                'kora_inventory:nui:intentResult',
+                { requestId = requestId, ok = ok == true, error = ok and nil or err }
+            )
         end
         if data.intent ~= 'use' and data.intent ~= 'combine' and data.intent ~= 'openTargetContainer' then
             SetTimeout(moveTimeoutMs(), function()
@@ -842,29 +1023,46 @@ end
 
 local function editorWanted()
     return uiConfig().playerLayout ~= false
-        and type(GetResourceState) == 'function' and GetResourceState('kora_hud') == 'started'
+        and type(GetResourceState) == 'function'
+        and GetResourceState('kora_hud') == 'started'
 end
 
 local function editorSettings()
     local settings = {
-        { key = 'playerSide', label = 'Personal inventory side (stash/trunk view)', type = 'select',
-          default = 'left', options = { { value = 'left', label = 'Left' }, { value = 'right', label = 'Right' } } },
-        { key = 'useForTransfer', label = 'Use my position for stashes and trunks', type = 'toggle',
-          default = uiConfig().playerLayoutTransfer == true,
-          description = 'Off: stashes, trunks and gloveboxes open centred in the default two-panel layout.' },
+        {
+            key = 'playerSide',
+            label = 'Personal inventory side (stash/trunk view)',
+            type = 'select',
+            default = 'left',
+            options = { { value = 'left', label = 'Left' }, { value = 'right', label = 'Right' } },
+        },
+        {
+            key = 'useForTransfer',
+            label = 'Use my position for stashes and trunks',
+            type = 'toggle',
+            default = uiConfig().playerLayoutTransfer == true,
+            description = 'Off: stashes, trunks and gloveboxes open centred in the default two-panel layout.',
+        },
     }
     if uiConfig().playerLayoutChoice ~= false then
         local allowed, options = allowedLayouts(), {}
         for _, id in ipairs(LAYOUT_IDS) do
-            if allowed[id] then options[#options + 1] = { value = id, label = LAYOUT_LABELS[id] } end
+            if allowed[id] then
+                options[#options + 1] = { value = id, label = LAYOUT_LABELS[id] }
+            end
         end
         -- A choice of one is no choice: only offer the picker when there is one.
         if #options > 1 then
             local default = serverLayout()
-            if not allowed[default] then default = options[1].value end
+            if not allowed[default] then
+                default = options[1].value
+            end
             settings[#settings + 1] = {
-                key = 'layout', label = 'Inventory layout', type = 'select',
-                default = default, options = options,
+                key = 'layout',
+                label = 'Inventory layout',
+                type = 'select',
+                default = default,
+                options = options,
             }
         end
     end
@@ -875,7 +1073,9 @@ end
 -- centred (~540x670 px of the shared 1920x1080 root). The transfer view is
 -- larger, but it is centred on the same point and scales from it too.
 local function registerWithEditor()
-    if not editorWanted() then return end
+    if not editorWanted() then
+        return
+    end
     pcall(function()
         exports['kora_hud']:registerUiElement({
             id = UI_ID,
@@ -894,7 +1094,9 @@ local function registerWithEditor()
 end
 
 AddEventHandler('kora_hud:ui:apply', function(owner, id, layout)
-    if owner ~= GetCurrentResourceName() or id ~= UI_ID then return end
+    if owner ~= GetCurrentResourceName() or id ~= UI_ID then
+        return
+    end
     setPlayerLayout(layout)
 end)
 
@@ -903,8 +1105,12 @@ AddEventHandler('kora_hud:ui:ready', registerWithEditor)
 -- The /ui editor takes NUI focus; an open inventory closes through the normal
 -- close intent (the server ends the session) rather than sitting under it.
 AddEventHandler('kora_hud:ui:editing', function(active)
-    if active == true then hideControls() end
-    if active ~= true or not activeSession or type(activeToken) ~= 'string' then return end
+    if active == true then
+        hideControls()
+    end
+    if active ~= true or not activeSession or type(activeToken) ~= 'string' then
+        return
+    end
     TriggerEvent('kora_inventory:client:submitIntent', {
         sessionId = activeSession,
         token = activeToken,
@@ -914,8 +1120,12 @@ AddEventHandler('kora_hud:ui:editing', function(active)
 end)
 
 AddEventHandler('onClientResourceStart', function(resource)
-    if resource == 'kora_hud' and type(SetTimeout) == 'function' then SetTimeout(250, registerWithEditor) end
-    if resource ~= GetCurrentResourceName() then return end
+    if resource == 'kora_hud' and type(SetTimeout) == 'function' then
+        SetTimeout(250, registerWithEditor)
+    end
+    if resource ~= GetCurrentResourceName() then
+        return
+    end
     CreateThread(function()
         Wait(2000)
         pushLocales()

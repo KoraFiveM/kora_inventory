@@ -17,8 +17,13 @@ KoraInventory = KoraInventory or {}
 --   36  INPUT_DUCK                     -> Ctrl
 --   19  INPUT_CHARACTER_WHEEL          -> Alt
 local CONTROL = {
-    close = 200, use = 201, mouseLeft = 24, mouseRight = 25,
-    shift = 21, ctrl = 36, alt = 19,
+    close = 200,
+    use = 201,
+    mouseLeft = 24,
+    mouseRight = 25,
+    shift = 21,
+    ctrl = 36,
+    alt = 19,
 }
 
 -- Keyboard names for the controls above. GTA only names some controls in the
@@ -26,8 +31,11 @@ local CONTROL = {
 -- the name, so these are passed as keyFallback. Mouse buttons resolve to LMB/RMB
 -- on their own and need no entry.
 local KEY_NAME = {
-    [CONTROL.close] = 'Esc', [CONTROL.use] = 'Enter', [CONTROL.shift] = 'Shift',
-    [CONTROL.ctrl] = 'Ctrl', [CONTROL.alt] = 'Alt',
+    [CONTROL.close] = 'Esc',
+    [CONTROL.use] = 'Enter',
+    [CONTROL.shift] = 'Shift',
+    [CONTROL.ctrl] = 'Ctrl',
+    [CONTROL.alt] = 'Alt',
 }
 
 local function defaultText(_, fallback)
@@ -142,7 +150,11 @@ local function show(ui)
     if not ok then
         handle = nil
         if Kora.logging and Kora.logging.warn then
-            Kora.logging.warn('controls.show_failed', 'Controls overlay could not be shown', { error = tostring(result) })
+            Kora.logging.warn(
+                'controls.show_failed',
+                'Controls overlay could not be shown',
+                { error = tostring(result) }
+            )
         end
         return false
     end

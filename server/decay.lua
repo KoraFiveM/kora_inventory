@@ -3,7 +3,6 @@
 -- here reads the item records the server already owns and changes them through
 -- the same funnel as every other mutation (kora_core setPath for players via
 -- playerSetPath, removeFrom for removals, bump + broadcast for revisions).
---
 -- Lazy by design (no per-item timers). An inventory is evaluated when it is
 --   * VIEWED   (server.lua view() -> refresh),
 --   * USED or MOVED (server.lua useItem()/transfer() -> guard), and
@@ -38,8 +37,11 @@ local function sortedSlots(items)
 end
 
 local function eligible(inv)
-    return type(inv) == 'table' and type(inv.items) == 'table' and not SKIP_TYPES[inv.type]
-        and not inv.blocked and not inv.durablePending
+    return type(inv) == 'table'
+        and type(inv.items) == 'table'
+        and not SKIP_TYPES[inv.type]
+        and not inv.blocked
+        and not inv.durablePending
 end
 
 local function markDirty(inv)
@@ -65,7 +67,8 @@ local function plan(inv, cfg, now)
                 local info = item.info or item.metadata
                 -- Fast path: already stamped and in the right pause state, so
                 -- nothing to write unless it has expired. No copy needed.
-                local settled = D.stamped(info) and type(info.decayLifetime) == 'number'
+                local settled = D.stamped(info)
+                    and type(info.decayLifetime) == 'number'
                     and (type(info.decayPausedAt) == 'number') == paused
                 local status = settled and D.status(info, rule, now)
                 if status and not status.expired then
@@ -117,9 +120,14 @@ local function expire(inventoryKey, inv, entry, cfg, now)
                 return outcome
             end
         else
-            Kora.logging.warn('inventory.decay_bad_target', 'Decay target item is unknown or cannot stack; removing instead', {
-                item = item.name, into = rule.into,
-            })
+            Kora.logging.warn(
+                'inventory.decay_bad_target',
+                'Decay target item is unknown or cannot stack; removing instead',
+                {
+                    item = item.name,
+                    into = rule.into,
+                }
+            )
         end
     end
     local ok = I.removeFrom(inventoryKey, slot, amount)
@@ -193,8 +201,12 @@ function R.process(inventoryKey, inv, viewer)
     local owner = inv.type == 'player' and inv.source or nil
     for _, outcome in ipairs(results or {}) do
         I.recordAudit('decay', owner or viewer, {
-            inventory = inventoryKey, item = outcome.item, amount = outcome.amount, slot = outcome.slot,
-            action = outcome.action, into = outcome.into,
+            inventory = inventoryKey,
+            item = outcome.item,
+            amount = outcome.amount,
+            slot = outcome.slot,
+            action = outcome.action,
+            into = outcome.into,
         })
         if owner then
             -- The normal item receipt: the spoiled stack goes out, its
@@ -209,8 +221,12 @@ function R.process(inventoryKey, inv, viewer)
             I.auditAdd('decay', owner, inventoryKey, outcome.into, outcome.amount, 'decay:' .. tostring(outcome.item))
         end
         TriggerEvent('kora_inventory:server:itemDecayed', owner or viewer, {
-            inventory = inventoryKey, item = outcome.item, amount = outcome.amount, slot = outcome.slot,
-            action = outcome.action, into = outcome.into,
+            inventory = inventoryKey,
+            item = outcome.item,
+            amount = outcome.amount,
+            slot = outcome.slot,
+            action = outcome.action,
+            into = outcome.into,
         })
     end
     return true

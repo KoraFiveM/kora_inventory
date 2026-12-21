@@ -1,5 +1,4 @@
 -- Ground-drop props.
---
 -- Presentation only, and deliberately so. The bag is a LOCAL, non-networked
 -- object created per client; it holds no inventory identity, and selecting it
 -- calls the ordinary open path with the drop id the server itself broadcast.
@@ -8,7 +7,6 @@
 -- prop, moving it, or inventing one client-side therefore gains nothing: a
 -- player who never sees a bag can still open the drop, and a player who sees a
 -- fabricated one opens nothing.
---
 -- Interact mode (Config.kora_inventory.drops.interact):
 --   'target'    — classic kora_target sphere (hold Alt, select Pick up). Default.
 --   'proximity' — target-style Pick up card while inside interactionDistance;
@@ -78,14 +76,30 @@ local function settleOnGround(entity, coords)
             return
         end
         local placed = GetEntityCoords(entity)
-        SetEntityCoordsNoOffset(entity, placed.x, placed.y, KoraInventory.groundedZ(placed.z, 0.0, offset), false, false, false)
+        SetEntityCoordsNoOffset(
+            entity,
+            placed.x,
+            placed.y,
+            KoraInventory.groundedZ(placed.z, 0.0, offset),
+            false,
+            false,
+            false
+        )
         return
     end
 
     -- No surface found by the native: lift the model's lowest point onto the
     -- ground Z that onGround() already resolved.
     local minDimension = GetModelDimensions(GetEntityModel(entity))
-    SetEntityCoordsNoOffset(entity, coords.x, coords.y, KoraInventory.groundedZ(coords.z, minDimension.z, offset), false, false, false)
+    SetEntityCoordsNoOffset(
+        entity,
+        coords.x,
+        coords.y,
+        KoraInventory.groundedZ(coords.z, minDimension.z, offset),
+        false,
+        false,
+        false
+    )
 end
 
 local function openDrop(id)
@@ -162,8 +176,7 @@ local function proximityLoop()
         local focus = nearestNear()
         if focus then
             drawPrompt(focus.coords, title, hint)
-            if not IsPauseMenuActive() and not IsNuiFocused()
-                and IsDisabledControlJustPressed(0, ALT_CONTROL) then
+            if not IsPauseMenuActive() and not IsNuiFocused() and IsDisabledControlJustPressed(0, ALT_CONTROL) then
                 openDrop(focus.id)
             end
         end
@@ -207,12 +220,16 @@ end
 
 local function clearInteract(record)
     if record.target then
-        pcall(function() exports.kora_target:removeZone(record.target) end)
+        pcall(function()
+            exports.kora_target:removeZone(record.target)
+        end)
         record.target = nil
     end
     if record.zone then
         leaveNear(record)
-        pcall(function() record.zone.remove() end)
+        pcall(function()
+            record.zone.remove()
+        end)
         record.zone = nil
     end
 end

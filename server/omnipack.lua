@@ -1,6 +1,5 @@
 -- Admin omnipack: a read-only, free, infinite-stock "shop" listing EVERY
 -- registered item and weapon.
---
 -- It is an ordinary shop inventory (key `shop:omnipack`) carrying
 -- `omnipack = true`, so the existing session, lease, revision, access, routing
 -- bucket and distance checks and the shop UI all apply unchanged. What differs:

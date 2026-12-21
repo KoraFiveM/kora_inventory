@@ -1,5 +1,7 @@
 -- /config editor schema for the first-time tip card (Config.kora_inventory.ui.tips).
-if not (Kora and Kora.config and Kora.config.adopt) then return end
+if not (Kora and Kora.config and Kora.config.adopt) then
+    return
+end
 local ui = Config.kora_inventory.ui
 local tips = ui.tips or {}
 ui.tips = tips

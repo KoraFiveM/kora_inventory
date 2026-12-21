@@ -2,7 +2,6 @@
 -- list is duplicated deliberately: client/shops/ammunation.lua uses it only
 -- to present local interaction zones, while server/shops/ammunation.lua
 -- independently verifies the source's live server position and bucket.
---
 -- Keep stock rows declarative. server.lua turns each row into the canonical
 -- registry-backed item record (label, image, weight, unique and metadata) at
 -- registration time; never copy those presentation/authority fields here.
@@ -110,40 +109,106 @@ Config.kora_inventory.shops.ammunation = {
     -- store's shopkeeper stands (see `shopkeeper` above).
     locations = {
         -- Cypress Flats
-        { x = 809.49, y = -2157.27, z = 29.62, heading = 330.0, bucket = 0,
-          ped = { x = 809.26, y = -2159.28, z = 29.62, heading = 352.70 } },
+        {
+            x = 809.49,
+            y = -2157.27,
+            z = 29.62,
+            heading = 330.0,
+            bucket = 0,
+            ped = { x = 809.26, y = -2159.28, z = 29.62, heading = 352.70 },
+        },
         -- Sandy Shores
-        { x = 1693.41, y = 3760.16, z = 34.71, heading = 225.0, bucket = 0,
-          ped = { x = 1692.49, y = 3761.49, z = 34.71, heading = 226.57 } },
+        {
+            x = 1693.41,
+            y = 3760.16,
+            z = 34.71,
+            heading = 225.0,
+            bucket = 0,
+            ped = { x = 1692.49, y = 3761.49, z = 34.71, heading = 226.57 },
+        },
         -- Paleto Bay
-        { x = -330.68, y = 6083.45, z = 31.45, heading = 45.0, bucket = 0,
-          ped = { x = -331.27, y = 6085.68, z = 31.45, heading = 225.48 } },
+        {
+            x = -330.68,
+            y = 6083.45,
+            z = 31.45,
+            heading = 45.0,
+            bucket = 0,
+            ped = { x = -331.27, y = 6085.68, z = 31.45, heading = 225.48 },
+        },
         -- Hawick
-        { x = 252.63, y = -50.00, z = 69.94, heading = 72.0, bucket = 0,
-          ped = { x = 253.64, y = -51.28, z = 69.94, heading = 69.81 } },
+        {
+            x = 252.63,
+            y = -50.00,
+            z = 69.94,
+            heading = 72.0,
+            bucket = 0,
+            ped = { x = 253.64, y = -51.28, z = 69.94, heading = 69.81 },
+        },
         -- Legion Square. kora_mdt spawns the records clerk (weapons licence
         -- and sale records) here, so the shop does not add a second ped while
         -- kora_mdt runs; move that clerk to this spot (see kora_mdt config).
-        { x = 22.09, y = -1107.28, z = 29.80, heading = 160.0, bucket = 0,
-          ped = { x = 23.24, y = -1105.29, z = 29.80, heading = 159.43 },
-          shopkeeperUnlessStarted = 'kora_mdt' },
+        {
+            x = 22.09,
+            y = -1107.28,
+            z = 29.80,
+            heading = 160.0,
+            bucket = 0,
+            ped = { x = 23.24, y = -1105.29, z = 29.80, heading = 159.43 },
+            shopkeeperUnlessStarted = 'kora_mdt',
+        },
         -- Tataviam Mountains
-        { x = 2567.48, y = 294.30, z = 108.73, heading = 270.0, bucket = 0,
-          ped = { x = 2567.27, y = 292.41, z = 108.73, heading = 358.82 } },
+        {
+            x = 2567.48,
+            y = 294.30,
+            z = 108.73,
+            heading = 270.0,
+            bucket = 0,
+            ped = { x = 2567.27, y = 292.41, z = 108.73, heading = 358.82 },
+        },
         -- Great Chaparral
-        { x = -1117.59, y = 2698.60, z = 18.55, heading = 130.0, bucket = 0,
-          ped = { x = -1118.68, y = 2700.34, z = 18.55, heading = 221.58 } },
+        {
+            x = -1117.59,
+            y = 2698.60,
+            z = 18.55,
+            heading = 130.0,
+            bucket = 0,
+            ped = { x = -1118.68, y = 2700.34, z = 18.55, heading = 221.58 },
+        },
         -- La Mesa
-        { x = 842.44, y = -1033.42, z = 28.19, heading = 0.0, bucket = 0,
-          ped = { x = 841.78, y = -1035.43, z = 28.19, heading = 1.50 } },
+        {
+            x = 842.44,
+            y = -1033.42,
+            z = 28.19,
+            heading = 0.0,
+            bucket = 0,
+            ped = { x = 841.78, y = -1035.43, z = 28.19, heading = 1.50 },
+        },
         -- Chumash
-        { x = -3172.04, y = 1088.26, z = 20.84, heading = 245.0, bucket = 0,
-          ped = { x = -3173.48, y = 1089.19, z = 20.84, heading = 243.41 } },
+        {
+            x = -3172.04,
+            y = 1088.26,
+            z = 20.84,
+            heading = 245.0,
+            bucket = 0,
+            ped = { x = -3173.48, y = 1089.19, z = 20.84, heading = 243.41 },
+        },
         -- Morningwood
-        { x = -1305.58, y = -394.77, z = 36.70, heading = 345.0, bucket = 0,
-          ped = { x = -1304.09, y = -395.16, z = 36.70, heading = 71.33 } },
+        {
+            x = -1305.58,
+            y = -394.77,
+            z = 36.70,
+            heading = 345.0,
+            bucket = 0,
+            ped = { x = -1304.09, y = -395.16, z = 36.70, heading = 71.33 },
+        },
         -- Little Seoul
-        { x = -662.10, y = -935.30, z = 21.83, heading = 90.0, bucket = 0,
-          ped = { x = -661.67, y = -933.26, z = 21.83, heading = 175.79 } },
+        {
+            x = -662.10,
+            y = -935.30,
+            z = 21.83,
+            heading = 90.0,
+            bucket = 0,
+            ped = { x = -661.67, y = -933.26, z = 21.83, heading = 175.79 },
+        },
     },
 }

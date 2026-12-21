@@ -1,10 +1,8 @@
 -- Two-sided confirmed player trade: the server wiring.
---
 -- server/trade_state.lua holds the rules (state machine, re-validation,
 -- planning, rollback). This file connects it to the real authority:
 -- kora_core-owned PlayerData.items, server.lua's locks and its single item
 -- write (playerSetPath -> kora_core setPath), the session lease and the hooks.
---
 -- Transport (see .workspace/docs/security.md, "Player trades"):
 --   * kora_inventory:server:tradeRequest (target)        net event
 --   * kora_inventory:server:tradeRespond (tradeId, bool) net event
@@ -127,7 +125,8 @@ end
 -- Display fields copied from the inventory view for an offered slot. The
 -- partner never receives raw `info`; only the curated displayMeta rows the
 -- inventory already shows for that item.
-local DISPLAY_FIELDS = { 'name', 'label', 'image', 'imageUrl', 'imageOverride', 'weight', 'description', 'displayMeta', 'unique', 'type' }
+local DISPLAY_FIELDS =
+    { 'name', 'label', 'image', 'imageUrl', 'imageOverride', 'weight', 'description', 'displayMeta', 'unique', 'type' }
 
 local function decorate(src, offers)
     local view = internal.view(playerKey(src))
@@ -179,14 +178,26 @@ local REASON_KEYS = {
 
 local function ended(current, reason, committed)
     for _, src in ipairs({ current.a, current.b }) do
-        TriggerClientEvent('kora_inventory:client:tradeEnded', src, current.id, tostring(reason or 'cancelled'), committed)
+        TriggerClientEvent(
+            'kora_inventory:client:tradeEnded',
+            src,
+            current.id,
+            tostring(reason or 'cancelled'),
+            committed
+        )
         local known = REASON_KEYS[reason]
         if committed then
             notify(src, 'inventory.trade_completed', 'Trade completed.', 'success')
         elseif known then
             notify(src, known[1], known[2], reason == 'declined' and 'warning' or 'info')
         else
-            notify(src, 'inventory.trade_cancelled', 'Trade cancelled: %{reason}.', 'warning', { reason = tostring(reason or 'cancelled') })
+            notify(
+                src,
+                'inventory.trade_cancelled',
+                'Trade cancelled: %{reason}.',
+                'warning',
+                { reason = tostring(reason or 'cancelled') }
+            )
         end
     end
 end
@@ -282,8 +293,20 @@ local function committed(current, receipts)
             cashMode = (cashMode()),
         })
         for _, leg in ipairs(legs[src]) do
-            internal.showItemBox(src, leg.name, leg.amount, 'remove', { name = leg.name, amount = leg.amount, info = leg.info })
-            internal.showItemBox(partner, leg.name, leg.amount, 'add', { name = leg.name, amount = leg.amount, info = leg.info })
+            internal.showItemBox(
+                src,
+                leg.name,
+                leg.amount,
+                'remove',
+                { name = leg.name, amount = leg.amount, info = leg.info }
+            )
+            internal.showItemBox(
+                partner,
+                leg.name,
+                leg.amount,
+                'add',
+                { name = leg.name, amount = leg.amount, info = leg.info }
+            )
             TriggerEvent('kora_inventory:server:itemsMoved', src, {
                 action = 'trade',
                 trade = current.id,
@@ -439,7 +462,8 @@ function trade.intent(src, request)
     if referencesSlots and expected == nil then
         return false, 'stale inventory'
     end
-    local valid, _, reason = internal.validSession(src, request.token, session.primary, session.primary, expected, expected)
+    local valid, _, reason =
+        internal.validSession(src, request.token, session.primary, session.primary, expected, expected)
     if not valid then
         return false, reason or 'stale inventory'
     end
@@ -527,7 +551,10 @@ AddEventHandler('kora_inventory:server:sessionClosed', function(src, session, re
         return
     end
     if current.tokens[src] == session.token then
-        machine.cancelFor(src, reason == 'cuffed' and 'player is cuffed' or reason == 'downed' and 'player is downed' or 'inventory closed')
+        machine.cancelFor(
+            src,
+            reason == 'cuffed' and 'player is cuffed' or reason == 'downed' and 'player is downed' or 'inventory closed'
+        )
     end
 end)
 

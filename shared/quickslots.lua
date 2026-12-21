@@ -1,12 +1,10 @@
 -- Quick slots: SHORTCUTS, not physical slots.
---
 -- Items stay wherever they are in the player's normal inventory (kora_core's
 -- PlayerData.items, slots 1..playerSlots). A quick slot is only a pointer that
 -- resolves to the real slot of a matching item, for display beside the
 -- inventory and for hotkeys. Nothing here is stored, nothing is authority, and
 -- the resolver is pure so it can be tested without FXServer: the caller passes
 -- the items, the item/weapon definition lookup and any local preferences in.
---
 -- Resolution order for each quick slot:
 --   1. a pin (a local preference): an item that matches the slot's filter, has
 --      the pinned name and, when the pin carries a serial, the same serial;
@@ -14,7 +12,6 @@
 --   3. the lowest-numbered matching slot.
 -- A weapon taken by one weapon quick slot is not taken again by another one
 -- (for example `weapon` and `sidearm`) unless it was pinned there.
---
 -- `linkedTo = '<id>'` slots resolve to the ammunition item whose
 -- `def.ammoType` equals the `ammotype` of the weapon resolved for that slot.
 
@@ -105,7 +102,9 @@ function quickSlots.resolve(items, slotsConfig, opts)
     slotsConfig = type(slotsConfig) == 'table' and slotsConfig or {}
     local pins = type(opts.pins) == 'table' and opts.pins or {}
     local keys = type(opts.keys) == 'table' and opts.keys or {}
-    local getDef = type(opts.getDef) == 'function' and opts.getDef or function(_) return nil end
+    local getDef = type(opts.getDef) == 'function' and opts.getDef or function(_)
+        return nil
+    end
     local equipped = math.floor(tonumber(opts.equippedSlot) or 0)
 
     local playerSlots = math.floor(tonumber(opts.playerSlots) or 0)
@@ -183,9 +182,14 @@ function quickSlots.resolve(items, slotsConfig, opts)
             local pinName = pin.name:lower()
             for slot = 1, playerSlots do
                 local item = matchAt(config, slot)
-                if item and item.name:lower() == pinName
-                    and (type(pin.serial) ~= 'string' or pin.serial == ''
-                        or (type(item.info) == 'table' and item.info.serial == pin.serial))
+                if
+                    item
+                    and item.name:lower() == pinName
+                    and (
+                        type(pin.serial) ~= 'string'
+                        or pin.serial == ''
+                        or (type(item.info) == 'table' and item.info.serial == pin.serial)
+                    )
                 then
                     assign(record, slot, item, true)
                     if acceptsWeapons(config) then
@@ -203,8 +207,13 @@ function quickSlots.resolve(items, slotsConfig, opts)
     for _, entry in ipairs(out) do
         local record = byId[entry.id]
         local config = record.config
-        if not config.linkedTo and not entry.slot and acceptsWeapons(config)
-            and equipped >= 1 and equipped <= playerSlots and not claimed[equipped]
+        if
+            not config.linkedTo
+            and not entry.slot
+            and acceptsWeapons(config)
+            and equipped >= 1
+            and equipped <= playerSlots
+            and not claimed[equipped]
         then
             local item = matchAt(config, equipped)
             if item then

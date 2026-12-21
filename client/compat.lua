@@ -1,11 +1,11 @@
 -- qb-inventory client compatibility bridge.
---
 -- This file deliberately translates legacy *intent* events only. It never
 -- renders the legacy payload or accepts legacy item tables as a source of
 -- truth: kora_inventory asks its server to resolve every target and the active
 -- session remains the only source of inventory views and mutations.
 
-local inventoryApi = assert(KoraInventory and KoraInventory.clientApi, 'kora_inventory client transport must load first')
+local inventoryApi =
+    assert(KoraInventory and KoraInventory.clientApi, 'kora_inventory client transport must load first')
 local selfOpening = false
 
 local function setBusy(value)
@@ -195,7 +195,11 @@ local function showRequiredItems(items, show)
         return
     end
     table.sort(labels)
-    requiredHint = Kora.bridge.drawText('Required: ' .. table.concat(labels, ', '), { position = 'left-center' }, GetCurrentResourceName())
+    requiredHint = Kora.bridge.drawText(
+        'Required: ' .. table.concat(labels, ', '),
+        { position = 'left-center' },
+        GetCurrentResourceName()
+    )
 end
 
 RegisterNetEvent('qb-inventory:client:requiredItems', showRequiredItems)

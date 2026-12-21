@@ -1,7 +1,6 @@
 -- Trunk and hood toggles for vehicles: ALT-menu entries (kora_target) shown only
 -- while aiming at that end of the vehicle, plus the /trunk and /hood commands
 -- for the driver seat. A trunk storage entry sits beside the trunk toggle.
---
 -- The trunk is the rear lid, or the front (bonnet) lid for the rear/mid-engine
 -- models in Config.kora_inventory.vehicles.frontBootModels; the hood is the other
 -- lid. Doors are opened after taking network control of the vehicle, so the
@@ -154,8 +153,7 @@ function vehicleDoors.toggle(vehicle, part)
         return false
     end
     local opening = not vehicleDoors.isOpen(vehicle, part)
-    if opening and settings().respectLocks ~= false and not insideVehicle(vehicle)
-        and storage().isLocked(vehicle) then
+    if opening and settings().respectLocks ~= false and not insideVehicle(vehicle) and storage().isLocked(vehicle) then
         notify('vehicle_doors.locked')
         return false
     end
@@ -190,7 +188,9 @@ local function partOption(part, wantOpen)
                 and vehicleDoors.isAimedAt(vehicle, part, point)
         end,
         onSelect = function(vehicle)
-            CreateThread(function() vehicleDoors.toggle(vehicle, part) end)
+            CreateThread(function()
+                vehicleDoors.toggle(vehicle, part)
+            end)
         end,
     }
 end
@@ -203,8 +203,13 @@ local function storageOption()
         distance = tonumber(settings().targetDistance) or 3.0,
         canInteract = function(vehicle, _, _, point)
             local cfg = vehicleSettings()
-            if not enabled('inventoryOption') or cfg.enabled == false or cfg.trunkEnabled == false
-                or not vehicle or vehicle == 0 then
+            if
+                not enabled('inventoryOption')
+                or cfg.enabled == false
+                or cfg.trunkEnabled == false
+                or not vehicle
+                or vehicle == 0
+            then
                 return false
             end
             local class = GetVehicleClass(vehicle)
@@ -228,7 +233,9 @@ local function unregister()
         return
     end
     for _, id in ipairs(ids) do
-        pcall(function() exports.kora_target:removeGlobalType('vehicle', id) end)
+        pcall(function()
+            exports.kora_target:removeGlobalType('vehicle', id)
+        end)
     end
 end
 

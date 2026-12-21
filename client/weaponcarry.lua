@@ -1,6 +1,5 @@
 -- Client half of server/weaponcarry.lua: renders every player's carried
 -- weapons, and plays out the draw/holster this client was asked for.
---
 -- Nothing here is authority. The carried list arrives on a server-set,
 -- replicated player state bag and is only ever rendered; the local half of
 -- the toggle only reports that the animation the server asked for actually
@@ -278,7 +277,6 @@ end)
 -- Loading a magazine. The weapon is named BY THE SERVER, from its own record of
 -- what this player drew (server/useables.lua's ammoUseable) -- this client is
 -- told what to load, and contributes nothing to the decision.
---
 -- GiveWeaponToPed rather than AddAmmoToPed alone: ammo can only sit on a weapon
 -- the ped actually has, and a weapon-wheel switch mid-use can leave the ped
 -- momentarily without it. Giving it back with 0 rounds is a no-op when the ped
@@ -487,11 +485,7 @@ AddEventHandler('CEventGunShot', function(_, eventEntity)
     else
         -- Retain the older lower-only persistence path when a server owner
         -- deliberately turns forensic round tracking off.
-        TriggerServerEvent(
-            'kora_inventory:server:weaponAmmoConsumed',
-            drawnSlot,
-            GetAmmoInPedWeapon(ped, drawn) or 0
-        )
+        TriggerServerEvent('kora_inventory:server:weaponAmmoConsumed', drawnSlot, GetAmmoInPedWeapon(ped, drawn) or 0)
     end
 end)
 

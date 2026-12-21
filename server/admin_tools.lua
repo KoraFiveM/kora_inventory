@@ -1,5 +1,4 @@
 -- Admin tools: the /invaudit viewer (item-creation audit log) and /omnipack.
---
 -- Every entry point re-checks its ACE permission at call time:
 --   * /invaudit (and the `kora_inventory:server:auditQuery` callback it feeds):
 --     Config.kora_inventory.audit.ace, checked on EVERY request, not just open;
@@ -40,7 +39,11 @@ end
 
 local function notifyDenied(src, key, fallback)
     local text = inventory.text and inventory.text(key, fallback) or fallback
-    Kora.bridge.sendNotify(src, { title = inventory.text and inventory.text('inventory.title', 'Inventory') or 'Inventory', message = text, type = 'error' })
+    Kora.bridge.sendNotify(src, {
+        title = inventory.text and inventory.text('inventory.title', 'Inventory') or 'Inventory',
+        message = text,
+        type = 'error',
+    })
 end
 
 ---Parses `player=CID item=bread resource=name range=1h page=2` console/chat args.

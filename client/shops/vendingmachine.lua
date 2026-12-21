@@ -16,7 +16,9 @@ local shop = assert(
 -- survive a restart, and a call at load would throw if it were not running.
 local registered = false
 local function registerVendingTargets()
-    if registered then return end
+    if registered then
+        return
+    end
     if type(GetResourceState) == 'function' and GetResourceState('kora_target') ~= 'started' then
         return
     end
@@ -38,7 +40,11 @@ local function registerVendingTargets()
     if ok and id then
         registered = true
     else
-        Kora.logging.error('shops.vending_targets_failed', 'Failed to register vending targets', { error = tostring(id) })
+        Kora.logging.error(
+            'shops.vending_targets_failed',
+            'Failed to register vending targets',
+            { error = tostring(id) }
+        )
     end
 end
 
@@ -51,5 +57,7 @@ AddEventHandler('onClientResourceStart', function(resource)
 end)
 
 AddEventHandler('onClientResourceStop', function(resource)
-    if resource == 'kora_target' then registered = false end
+    if resource == 'kora_target' then
+        registered = false
+    end
 end)

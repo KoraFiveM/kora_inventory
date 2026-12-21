@@ -1,5 +1,4 @@
 -- Server-authoritative vending machine registration.
---
 -- Unlike Ammu-Nation (server/shops/ammunation.lua), there is no fixed
 -- location list to check the source against -- a vending machine is any
 -- `Config.kora_inventory.shops.vendingmachine.models` prop a mapper placed
@@ -9,7 +8,6 @@
 -- qb-inventory, server/main.lua's openVending -> OpenShop distance check
 -- against client-supplied coords) rather than inventing a stronger guarantee
 -- the platform can't back up, and this module matches that same bar.
---
 -- The client-reported coordinates are trusted only as far as "the source's
 -- own live server position is actually near here right now" -- a forged
 -- coordinate still has to be within `shop.interactionDistance` of where the

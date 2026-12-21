@@ -1,5 +1,4 @@
 -- Drag-one-item-onto-another combining ("rolling paper + weed = joint").
---
 -- The server owns the only recipe registry: Config.kora_inventory.combine.recipes
 -- plus whatever other server resources add through `registerCombination`. The
 -- browser is told each pair's item names and label (a presentation list, so it
@@ -7,7 +6,6 @@
 -- back only `{ inventory, fromSlot, toSlot, revision }`. Which recipe applies,
 -- how much is used, and what comes out are all resolved here from the two real
 -- slots; nothing a client says about a recipe, item or amount is believed.
---
 -- The `combine` intent goes through the same session/lease/revision/access
 -- path as `use` and `drop` (validSession), refuses cuffed/downed players,
 -- respects the mid-use slot lock, and -- when the recipe has a time -- waits on
@@ -53,11 +51,7 @@ local function resourceName()
 end
 
 local function whole(value, min, max)
-    return type(value) == 'number'
-        and value == value
-        and value >= min
-        and value <= max
-        and value == math.floor(value)
+    return type(value) == 'number' and value == value and value >= min and value <= max and value == math.floor(value)
 end
 
 local function itemName(value)
@@ -75,8 +69,15 @@ local function pairKey(a, b)
 end
 
 local ALLOWED_KEYS = {
-    id = true, a = true, b = true, result = true, amount = true,
-    consumeA = true, consumeB = true, time = true, label = true,
+    id = true,
+    a = true,
+    b = true,
+    result = true,
+    amount = true,
+    consumeA = true,
+    consumeB = true,
+    time = true,
+    label = true,
 }
 
 ---Shape check shared by config entries and exported recipes. Unknown keys are
@@ -155,7 +156,11 @@ local function configRecipes()
             local note = index .. ':' .. tostring(err)
             if not warned[note] then
                 warned[note] = true
-                Kora.logging.warn('combine.bad_config', 'Ignoring invalid combine recipe', { index = index, error = err })
+                Kora.logging.warn(
+                    'combine.bad_config',
+                    'Ignoring invalid combine recipe',
+                    { index = index, error = err }
+                )
             end
         end
     end
@@ -351,7 +356,8 @@ local function commit(src, key, fromSlot, toSlot, recipe, fromSnap, toSnap)
         if not inv then
             return false, 'inventory not found'
         end
-        if not unchanged(inv.items[fromSlot], fromSnap, recipe.consumeFrom)
+        if
+            not unchanged(inv.items[fromSlot], fromSnap, recipe.consumeFrom)
             or not unchanged(inv.items[toSlot], toSnap, recipe.consumeTo)
         then
             return false, 'items changed'
@@ -368,11 +374,19 @@ local function commit(src, key, fromSlot, toSlot, recipe, fromSnap, toSnap)
             for index = #removed, 1, -1 do
                 local entry = removed[index]
                 local restored, restoreErr = internal.addTo(
-                    key, entry.item.name, entry.item.amount, entry.slot, entry.item.info, 'combine-rollback', true
+                    key,
+                    entry.item.name,
+                    entry.item.amount,
+                    entry.slot,
+                    entry.item.info,
+                    'combine-rollback',
+                    true
                 )
                 if not restored then
                     Kora.logging.error('combine.rollback_failed', 'Combine rollback failed', {
-                        playerId = src, item = entry.item.name, error = tostring(restoreErr),
+                        playerId = src,
+                        item = entry.item.name,
+                        error = tostring(restoreErr),
                     })
                 end
             end
@@ -442,7 +456,8 @@ function combine.intent(src, request)
     if not primary then
         return false, 'stale inventory'
     end
-    local fromSlot, toSlot = inventory.validSlot(payload.fromSlot, primary.slots), inventory.validSlot(payload.toSlot, primary.slots)
+    local fromSlot, toSlot =
+        inventory.validSlot(payload.fromSlot, primary.slots), inventory.validSlot(payload.toSlot, primary.slots)
     if not fromSlot or not toSlot or fromSlot == toSlot then
         return false, 'invalid item slot'
     end
@@ -515,7 +530,8 @@ function combine.intent(src, request)
         -- player's state (cuffed, downed) still hold. The revision is not
         -- compared after a wait (other changes may legitimately have happened);
         -- the slots themselves are compared in commit().
-        local currentSession = internal.validSession(src, request.token, key, key, (not waited) and expected or nil, nil)
+        local currentSession =
+            internal.validSession(src, request.token, key, key, (not waited) and expected or nil, nil)
         if not currentSession then
             return false, 'stale inventory'
         end

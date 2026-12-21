@@ -91,7 +91,11 @@ local function refreshShopkeepers()
             if ok and handle then
                 shopkeepers[#shopkeepers + 1] = handle
             else
-                Kora.logging.warn('shops.ammunation_shopkeeper_failed', 'Ammu-Nation shopkeeper could not be registered', { error = tostring(handle) })
+                Kora.logging.warn(
+                    'shops.ammunation_shopkeeper_failed',
+                    'Ammu-Nation shopkeeper could not be registered',
+                    { error = tostring(handle) }
+                )
             end
         end
     end
@@ -127,13 +131,13 @@ AddEventHandler('onClientResourceStop', function(resource)
     end
 end)
 
-KoraInventory.shopLocationBlips(shop, 'Config.kora_inventory.shops.ammunation.blip.category',
-    function() return shop.blip end,
-    function()
-        return {
-            title = shop.label,
-            rows = {
-                { kind = 'wrappedText', value = "Browse this store's available weapons and equipment." },
-            },
-        }
-    end)
+KoraInventory.shopLocationBlips(shop, 'Config.kora_inventory.shops.ammunation.blip.category', function()
+    return shop.blip
+end, function()
+    return {
+        title = shop.label,
+        rows = {
+            { kind = 'wrappedText', value = "Browse this store's available weapons and equipment." },
+        },
+    }
+end)

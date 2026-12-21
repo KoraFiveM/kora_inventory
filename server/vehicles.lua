@@ -11,11 +11,30 @@ local vehicleConfig = (Config.kora_inventory and Config.kora_inventory.vehicles)
 local accessHooks, nextHookId = {}, 1
 -- Lookup metadata uses GTA's vehicleClass names (including streamed addons).
 local vehicleClasses = {
-    COMPACT = 0, SEDAN = 1, SUV = 2, COUPE = 3, MUSCLE = 4,
-    SPORT_CLASSIC = 5, SPORT = 6, SPORTS = 6, SUPER = 7, MOTORCYCLE = 8,
-    OFF_ROAD = 9, INDUSTRIAL = 10, UTILITY = 11, VAN = 12, CYCLE = 13,
-    BOAT = 14, HELICOPTER = 15, PLANE = 16, SERVICE = 17, EMERGENCY = 18,
-    MILITARY = 19, COMMERCIAL = 20, RAIL = 21, OPEN_WHEEL = 22,
+    COMPACT = 0,
+    SEDAN = 1,
+    SUV = 2,
+    COUPE = 3,
+    MUSCLE = 4,
+    SPORT_CLASSIC = 5,
+    SPORT = 6,
+    SPORTS = 6,
+    SUPER = 7,
+    MOTORCYCLE = 8,
+    OFF_ROAD = 9,
+    INDUSTRIAL = 10,
+    UTILITY = 11,
+    VAN = 12,
+    CYCLE = 13,
+    BOAT = 14,
+    HELICOPTER = 15,
+    PLANE = 16,
+    SERVICE = 17,
+    EMERGENCY = 18,
+    MILITARY = 19,
+    COMMERCIAL = 20,
+    RAIL = 21,
+    OPEN_WHEEL = 22,
 }
 
 local function asInteger(value)
@@ -60,7 +79,11 @@ end
 local function invokeAccessCallback(callback, src, vehicle)
     local ok, allowed, reason = pcall(callback, src, inventory.copy(vehicle))
     if not ok then
-        Kora.logging.warn('vehicles.access_callback_failed', 'Vehicle access callback failed', { error = tostring(allowed) })
+        Kora.logging.warn(
+            'vehicles.access_callback_failed',
+            'Vehicle access callback failed',
+            { error = tostring(allowed) }
+        )
         return false, 'vehicle access check failed'
     end
     if allowed == false then
@@ -88,7 +111,9 @@ end
 function vehicles.normalisePlate(value)
     local maximum = math.max(1, math.floor(tonumber(vehicleConfig.plateMaxLength) or 8))
     local plate = Kora.vehicle.normalizePlate(value, { maxLength = maximum })
-    if not plate then return nil, 'invalid vehicle plate' end
+    if not plate then
+        return nil, 'invalid vehicle plate'
+    end
     return plate
 end
 
@@ -107,7 +132,9 @@ end
 ---not manage (parked traffic) fall back to the native door lock status.
 local function isLocked(entity)
     if type(Entity) == 'function' then
-        local ok, state = pcall(function() return Entity(entity).state['kora_vehiclekeys:locked'] end)
+        local ok, state = pcall(function()
+            return Entity(entity).state['kora_vehiclekeys:locked']
+        end)
         if ok and type(state) == 'boolean' then
             return state
         end
@@ -130,7 +157,11 @@ function vehicles.modelClass(model)
     if not ok then
         if not warnedModels[model] then
             warnedModels[model] = true
-            Kora.logging.warn('vehicles.class_lookup_failed', 'Vehicle class lookup failed, using default capacity', { model = tostring(model), error = tostring(record) })
+            Kora.logging.warn(
+                'vehicles.class_lookup_failed',
+                'Vehicle class lookup failed, using default capacity',
+                { model = tostring(model), error = tostring(record) }
+            )
         end
         return nil
     end
@@ -238,18 +269,32 @@ function vehicles.validate(src, kind, networkId, expectedPlate)
         sameBucket = vehicleConfig.requireSameBucket ~= false,
     })
     if not entity then
-        if reason == 'invalid_network_id' then return nil, 'invalid vehicle entity' end
-        if reason == 'wrong_entity_type' then return nil, 'entity is not a vehicle' end
-        if reason == 'player_unavailable' then return nil, 'player entity unavailable' end
-        if reason == 'routing_bucket_mismatch' then return nil, 'different routing bucket' end
-        if reason == 'too_far' then return nil, 'too far away' end
+        if reason == 'invalid_network_id' then
+            return nil, 'invalid vehicle entity'
+        end
+        if reason == 'wrong_entity_type' then
+            return nil, 'entity is not a vehicle'
+        end
+        if reason == 'player_unavailable' then
+            return nil, 'player entity unavailable'
+        end
+        if reason == 'routing_bucket_mismatch' then
+            return nil, 'different routing bucket'
+        end
+        if reason == 'too_far' then
+            return nil, 'too far away'
+        end
         return nil, 'vehicle does not exist'
     end
     local ped = GetPlayerPed(src)
     -- The glovebox is reached from a seat. Without this a player on foot could
     -- open the glovebox of any (even locked) vehicle within `distance`.
-    if kind == 'glovebox' and vehicleConfig.gloveboxRequireSeated ~= false
-        and type(GetVehiclePedIsIn) == 'function' and GetVehiclePedIsIn(ped, false) ~= entity then
+    if
+        kind == 'glovebox'
+        and vehicleConfig.gloveboxRequireSeated ~= false
+        and type(GetVehiclePedIsIn) == 'function'
+        and GetVehiclePedIsIn(ped, false) ~= entity
+    then
         return nil, 'you must be inside the vehicle'
     end
     local playerCoords, vehicleCoords = GetEntityCoords(ped), GetEntityCoords(entity)

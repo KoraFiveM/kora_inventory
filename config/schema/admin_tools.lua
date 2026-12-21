@@ -1,7 +1,9 @@
 -- /config editor schema for the admin tools: the item-creation audit log
 -- (/invaudit) and the admin omnipack (/omnipack). All values are server-only;
 -- the server reads each one at call time unless a description says otherwise.
-if not (Kora and Kora.config and Kora.config.adopt) then return end
+if not (Kora and Kora.config and Kora.config.adopt) then
+    return
+end
 
 local cfg = Config.kora_inventory
 local audit = cfg.audit

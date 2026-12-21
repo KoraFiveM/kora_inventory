@@ -288,9 +288,13 @@ local decayHelpers = {}
 ---Stamp an item that has no stamp yet (createdAt / decayLifetime).
 function decayHelpers.stamp(item, def)
     local decay = inventory.decay
-    if not decay then return end
+    if not decay then
+        return
+    end
     local cfg = decay.config()
-    if not decay.enabled(cfg) then return end
+    if not decay.enabled(cfg) then
+        return
+    end
     local rule = decay.rule(item.name, def, cfg)
     if rule then
         decay.stampItem(item, rule, os.time(), false)
@@ -301,7 +305,9 @@ end
 ---(nil = a player inventory, which never pauses). Stamped items only.
 function decayHelpers.place(item, inventoryType)
     local decay = inventory.decay
-    if not decay then return end
+    if not decay then
+        return
+    end
     local cfg = decay.config()
     if decay.enabled(cfg) then
         decay.placeItem(item, decay.paused(cfg, inventoryType), os.time())
@@ -403,10 +409,13 @@ local function showItemBox(src, name, amount, action, item)
     TriggerClientEvent('qb-inventory:client:ItemBox', src, legacy, action, amount)
 end
 
-local secondaryOptionFields = { 'label', 'coords', 'distance', 'bucket', 'groups', 'owner', 'prices', 'currency', 'policyOwner' }
+local secondaryOptionFields =
+    { 'label', 'coords', 'distance', 'bucket', 'groups', 'owner', 'prices', 'currency', 'policyOwner' }
 
 local function applySecondaryOptions(inv, opts, supplied)
-    if inv.policyOwner then return end
+    if inv.policyOwner then
+        return
+    end
     for _, field in ipairs(secondaryOptionFields) do
         if supplied[field] then
             inv[field] = inventory.copy(opts[field])
@@ -441,7 +450,9 @@ local function secondary(kind, id, opts)
             access = opts.access ~= nil or nil,
         }
         for _, field in ipairs(secondaryOptionFields) do
-            if opts[field] ~= nil then supplied[field] = true end
+            if opts[field] ~= nil then
+                supplied[field] = true
+            end
         end
     end
     opts = opts or {}
@@ -456,18 +467,28 @@ local function secondary(kind, id, opts)
         if (secondaryGenerations[inventoryKey] or 0) ~= generation then
             return secondary(kind, id, opts)
         end
-        if inventories[inventoryKey] then return inventories[inventoryKey], true end
+        if inventories[inventoryKey] then
+            return inventories[inventoryKey], true
+        end
         if restored then
             restored.key = inventoryKey
             restored._suppliedOptions = supplied
             -- Registration-time policy (especially a non-serialisable access
             -- callback) is authoritative over persisted descriptive state.
-            if supplied then applySecondaryOptions(restored, opts, supplied) end
+            if supplied then
+                applySecondaryOptions(restored, opts, supplied)
+            end
             inventories[inventoryKey] = restored
             return restored, true
         elseif restoreErr then
-            if opts._requirePersistence then return nil, false, restoreErr end
-            Kora.logging.warn('inventory.restore_failed', 'Could not restore inventory', { inventoryKey = inventoryKey, error = tostring(restoreErr) })
+            if opts._requirePersistence then
+                return nil, false, restoreErr
+            end
+            Kora.logging.warn(
+                'inventory.restore_failed',
+                'Could not restore inventory',
+                { inventoryKey = inventoryKey, error = tostring(restoreErr) }
+            )
         end
     end
     inv = {
@@ -590,8 +611,12 @@ local function sameBucket(src, target)
 end
 
 local function sameDropBucket(src, inv)
-    if not inv then return false end
-    return inv.type ~= 'drop' or not config.requireSameBucket or inv.bucket == nil
+    if not inv then
+        return false
+    end
+    return inv.type ~= 'drop'
+        or not config.requireSameBucket
+        or inv.bucket == nil
         or inv.bucket == GetPlayerRoutingBucket(src)
 end
 
@@ -607,7 +632,11 @@ local function mayInspectPlayer(src, target)
             inventory.copy(playerData(target) or {})
         )
         if not ok then
-            Kora.logging.warn('inventory.inspection_policy_failed', 'Player inspection policy failed', { error = tostring(result) })
+            Kora.logging.warn(
+                'inventory.inspection_policy_failed',
+                'Player inspection policy failed',
+                { error = tostring(result) }
+            )
             return false, 'player inspection policy failed'
         end
         if result == false then
@@ -659,8 +688,12 @@ local function canAccess(src, inv, opts, recovery)
         end
         return mayInspectPlayer(src, inv.source)
     end
-    if inv.blocked then return false, 'inventory is locked' end
-    if inv.durablePending then return false, 'inventory recovery is being reconciled' end
+    if inv.blocked then
+        return false, 'inventory is locked'
+    end
+    if inv.durablePending then
+        return false, 'inventory recovery is being reconciled'
+    end
     if (inv.accessRequired or inv.policyOwner) and not inv.access then
         return false, 'access policy unavailable'
     end
@@ -724,7 +757,6 @@ end
 
 -- Ammo info (view only). Everything here is derived server-side from kora_core's
 -- definitions and the item's own metadata; no client value is ever read.
---
 -- Item definitions themselves are never cached (they are resolved through
 -- itemDef per use). The only retained structure is an ammotype -> sorted weapon
 -- label index. It is a derived projection of the weapons registry, rebuilt from
@@ -748,7 +780,9 @@ local function buildAmmoFitIndex()
         end)
     end
     local index = {}
-    local ok, defs = pcall(function() return exports.kora_core:allShared('weapons') end)
+    local ok, defs = pcall(function()
+        return exports.kora_core:allShared('weapons')
+    end)
     for _, def in ipairs(ok and type(defs) == 'table' and defs or {}) do
         if type(def) == 'table' and type(def.ammotype) == 'string' and def.ammotype ~= '' then
             local list = index[def.ammotype] or {}
@@ -792,8 +826,11 @@ local function ammoFits(ammoType)
         out[i] = list[i]
     end
     if #list > AMMO_FIT_CAP then
-        out[#out + 1] = inventory.text('inventory.ammo_more', ('+%d more'):format(#list - AMMO_FIT_CAP),
-            { count = #list - AMMO_FIT_CAP })
+        out[#out + 1] = inventory.text(
+            'inventory.ammo_more',
+            ('+%d more'):format(#list - AMMO_FIT_CAP),
+            { count = #list - AMMO_FIT_CAP }
+        )
     end
     return out
 end
@@ -814,7 +851,9 @@ local function applyAmmoInfo(item, def, metadata, settings)
     local inspector = settings.where ~= 'menu'
     local function row(key, labelKey, fallback, value)
         item.displayMeta[#item.displayMeta + 1] = {
-            key = key, label = inventory.text(labelKey, fallback), value = value,
+            key = key,
+            label = inventory.text(labelKey, fallback),
+            value = value,
         }
     end
     if type(def.ammotype) == 'string' and def.ammotype ~= '' then
@@ -831,8 +870,16 @@ local function applyAmmoInfo(item, def, metadata, settings)
         if inspector then
             row('ammoTakes', 'inventory.ammo_takes', 'Takes', info.label)
             if info.loaded then
-                row('ammoLoaded', 'inventory.ammo_loaded', 'Loaded', inventory.text('inventory.ammo_loaded_value',
-                    ('%d rounds'):format(info.loaded), { count = info.loaded }))
+                row(
+                    'ammoLoaded',
+                    'inventory.ammo_loaded',
+                    'Loaded',
+                    inventory.text(
+                        'inventory.ammo_loaded_value',
+                        ('%d rounds'):format(info.loaded),
+                        { count = info.loaded }
+                    )
+                )
             end
         end
     elseif type(def.ammoType) == 'string' and def.ammoType ~= '' and (tonumber(def.rounds) or 0) > 0 then
@@ -920,7 +967,9 @@ local function viewItems(source, searched, shelf)
         item.serverData = nil
         -- View-only fields are always recomputed here, never trusted from a record.
         item.closedContainer, item.openable, item.waterDamaged = nil, nil, nil
-        local concealed = searched and inventory.containers and inventory.containers.concealForSearch
+        local concealed = searched
+            and inventory.containers
+            and inventory.containers.concealForSearch
             and inventory.containers.concealForSearch(item)
         -- Older player records may predate the definition image filename. Resolve
         -- it from the current core registry at render time without a migration.
@@ -1008,8 +1057,7 @@ local function broadcast(inventoryKey)
         if session.primary == inventoryKey or session.secondary == inventoryKey then
             current = current or getInventory(inventoryKey)
         end
-        if (session.primary == inventoryKey or session.secondary == inventoryKey)
-            and sameDropBucket(src, current) then
+        if (session.primary == inventoryKey or session.secondary == inventoryKey) and sameDropBucket(src, current) then
             local variant = ext.searchedBy(current, src) and 'searched' or 'plain'
             updates[variant] = updates[variant] or patchView(inventoryKey, src)
             TriggerClientEvent('kora_inventory:client:sessionPatched', src, session.token, updates[variant])
@@ -1049,7 +1097,11 @@ local function lock(keys, transaction)
         end
     end
     if not result[1] then
-        Kora.logging.error('inventory.transaction_failed', 'Inventory transaction failed', { error = tostring(result[2]) })
+        Kora.logging.error(
+            'inventory.transaction_failed',
+            'Inventory transaction failed',
+            { error = tostring(result[2]) }
+        )
         return false, 'transaction failed'
     end
     return table.unpack(result, 2, result.n)
@@ -1059,11 +1111,17 @@ end
 -- back to "merge into any matching stack", which would put a split stack
 -- straight back onto the stack it was split from.
 local function addSecondary(inv, name, amount, slot, metadata, exactSlot)
-    if inv.blocked then return false, 'inventory is locked' end
-    if inv.durablePending then return false, 'inventory recovery is being reconciled' end
+    if inv.blocked then
+        return false, 'inventory is locked'
+    end
+    if inv.durablePending then
+        return false, 'inventory recovery is being reconciled'
+    end
     if slot then
         slot = inventory.validSlot(slot, inv.slots)
-        if not slot then return false, 'invalid slot' end
+        if not slot then
+            return false, 'invalid slot'
+        end
     else
         slot = nil
     end
@@ -1124,8 +1182,12 @@ end
 ---@return string|nil err
 ---@return table|nil removed
 local function removeSecondary(inv, slot, amount)
-    if inv.blocked then return false, 'inventory is locked' end
-    if inv.durablePending then return false, 'inventory recovery is being reconciled' end
+    if inv.blocked then
+        return false, 'inventory is locked'
+    end
+    if inv.durablePending then
+        return false, 'inventory recovery is being reconciled'
+    end
     local item = inv.items[slot]
     if not item then
         return false, 'empty slot'
@@ -1147,7 +1209,9 @@ end
 local function addPlayer(src, name, amount, slot, metadata, _, exactSlot)
     if slot then
         slot = inventory.validSlot(slot, config.playerSlots)
-        if not slot then return false, 'invalid slot' end
+        if not slot then
+            return false, 'invalid slot'
+        end
     else
         slot = nil
     end
@@ -1213,7 +1277,8 @@ local function addPlayer(src, name, amount, slot, metadata, _, exactSlot)
         end
         return true, nil, items[placed[1]]
     end
-    local stack = slot and inventory.canStack(items[slot], item) and slot or not exactSlot and inventory.stackSlot(items, item)
+    local stack = slot and inventory.canStack(items[slot], item) and slot
+        or not exactSlot and inventory.stackSlot(items, item)
     if stack then
         local nextItem = inventory.copy(items[stack])
         decayHelpers.merge(nextItem, item)
@@ -1293,7 +1358,8 @@ local function physicalCashBalance(src, policy, items)
 end
 
 local function physicalCashCredit(src, policy, account, amount, reason)
-    local ok, addErr, added = addPlayer(src, policy.item, amount, nil, {}, 'kora_core-cash:' .. tostring(reason or 'add'))
+    local ok, addErr, added =
+        addPlayer(src, policy.item, amount, nil, {}, 'kora_core-cash:' .. tostring(reason or 'add'))
     if not ok then
         return false, addErr
     end
@@ -1422,7 +1488,11 @@ local function physicalCashTransfer(fromSrc, toSrc, account, amount, reason)
         if not added then
             local rolledBack, rollbackErr = physicalCashCredit(fromSrc, policy, account, amount, 'transfer-rollback')
             if not rolledBack then
-                Kora.logging.error('cash.rollback_failed', 'Physical cash rollback failed', { error = tostring(rollbackErr) })
+                Kora.logging.error(
+                    'cash.rollback_failed',
+                    'Physical cash rollback failed',
+                    { error = tostring(rollbackErr) }
+                )
             end
             return false, addErr
         end
@@ -1701,20 +1771,34 @@ function runHooks(name, src, payload)
                     for k, v in pairs(payload) do
                         view[k] = v
                     end
-                    if payload.fromKey ~= nil then view.fromInventory = payload.fromKey end
-                    if payload.toKey ~= nil then view.toInventory = payload.toKey end
-                    if payload.inventoryKey ~= nil then view.inventoryId = payload.inventoryKey end
+                    if payload.fromKey ~= nil then
+                        view.fromInventory = payload.fromKey
+                    end
+                    if payload.toKey ~= nil then
+                        view.toInventory = payload.toKey
+                    end
+                    if payload.inventoryKey ~= nil then
+                        view.inventoryId = payload.inventoryKey
+                    end
                 end
                 local ok, result = pcall(hook.callback, view, src)
                 if not ok then
-                    Kora.logging.warn('hooks.callback_failed', 'Event hook callback failed', { hookId = hook.id, error = tostring(result) })
+                    Kora.logging.warn(
+                        'hooks.callback_failed',
+                        'Event hook callback failed',
+                        { hookId = hook.id, error = tostring(result) }
+                    )
                 elseif name == 'createItem' then
                     if type(result) == 'table' then
                         payload.metadata = result
                     end
                 elseif result == false or (type(result) == 'string' and hookLegacyKeys(hook)) then
                     if filter.print then
-                        Kora.logging.warn('hooks.rejected_action', 'Event hook rejected the action', { hookId = hook.id })
+                        Kora.logging.warn(
+                            'hooks.rejected_action',
+                            'Event hook rejected the action',
+                            { hookId = hook.id }
+                        )
                     end
                     local reason = type(result) == 'string' and result or 'action denied by hook'
                     schedulePostEvents(handle, false, payload)
@@ -1829,7 +1913,9 @@ end
 ---a stash's policy or block state changes underneath whoever has it open.
 local function closeSessionsFor(invKey, reason)
     for src, session in pairs(sessions) do
-        if session.secondary == invKey then close(src, reason) end
+        if session.secondary == invKey then
+            close(src, reason)
+        end
     end
 end
 
@@ -2041,7 +2127,10 @@ local function transfer(src, request)
     -- A spoiled item is converted/removed instead of moved; the committed
     -- change is broadcast, so the client re-syncs from the patch.
     local decayRuntime = inventory.decayRuntime
-    if decayRuntime and (decayRuntime.guard(fromKey, fromSlot, src) or (toSlot and decayRuntime.guard(toKey, toSlot, src))) then
+    if
+        decayRuntime
+        and (decayRuntime.guard(fromKey, fromSlot, src) or (toSlot and decayRuntime.guard(toKey, toSlot, src)))
+    then
         return false, 'item has spoiled'
     end
     local ownKey = playerKey(src)
@@ -2266,14 +2355,19 @@ end
 ---Returns the inventory key, or nil when merging is off or nothing fits.
 local function findMergeDrop(src, coords, name, amount, metadata)
     local radius = tonumber(config.drops and config.drops.mergeRadius) or 0
-    if radius <= 0 then return nil end
+    if radius <= 0 then
+        return nil
+    end
     local bestKey, bestDistance
     for inventoryKey, inv in pairs(inventories) do
         if inv.type == 'drop' and inv.coords and not inv.blocked and sameDropBucket(src, inv) then
             local dx, dy, dz = coords.x - inv.coords.x, coords.y - inv.coords.y, coords.z - inv.coords.z
             local distance = math.sqrt(dx * dx + dy * dy + dz * dz)
-            if distance <= radius and (not bestDistance or distance < bestDistance)
-                and canAddToInventory(inventoryKey, name, amount, nil, metadata) then
+            if
+                distance <= radius
+                and (not bestDistance or distance < bestDistance)
+                and canAddToInventory(inventoryKey, name, amount, nil, metadata)
+            then
                 bestKey, bestDistance = inventoryKey, distance
             end
         end
@@ -2318,7 +2412,9 @@ local function intentDrop(src, request)
     local coords = GetEntityCoords(ped)
     local mergeKey = findMergeDrop(src, coords, item.name, amount, item.info)
     local lockKeys = { session.primary }
-    if mergeKey then lockKeys[2] = mergeKey end
+    if mergeKey then
+        lockKeys[2] = mergeKey
+    end
 
     return lock(lockKeys, function()
         local current = getInventory(session.primary)
@@ -2326,8 +2422,14 @@ local function intentDrop(src, request)
             return false, 'stale inventory'
         end
         local target = mergeKey and getInventory(mergeKey)
-        if target and (target.type ~= 'drop' or target.blocked
-            or not canAddToInventory(mergeKey, item.name, amount, nil, item.info)) then
+        if
+            target
+            and (
+                target.type ~= 'drop'
+                or target.blocked
+                or not canAddToInventory(mergeKey, item.name, amount, nil, item.info)
+            )
+        then
             target = nil
         end
         if target then
@@ -2404,7 +2506,11 @@ end
 -- Locale lookup that also substitutes %{...} placeholders itself, in case the
 -- locale helper leaves them as-is.
 function ext.langFormat(langKey, vars)
-    return (tostring(Kora.lang(langKey, vars)):gsub('%%{(%w+)}', function(k) return tostring(vars[k] or '') end))
+    return (
+        tostring(Kora.lang(langKey, vars)):gsub('%%{(%w+)}', function(k)
+            return tostring(vars[k] or '')
+        end)
+    )
 end
 
 -- Toast both players after a committed give (Config.kora_inventory.giveNotify).
@@ -2415,8 +2521,14 @@ local function notifyGive(src, target, name, amount)
     local def = itemDef(name)
     local vars = { amount = amount, item = def and def.label or tostring(name) }
     local title = Kora.lang('inventory.title')
-    Kora.bridge.sendNotify(src, { title = title, message = ext.langFormat('inventory.gave_item', vars), type = 'success' })
-    Kora.bridge.sendNotify(target, { title = title, message = ext.langFormat('inventory.received_item', vars), type = 'success' })
+    Kora.bridge.sendNotify(
+        src,
+        { title = title, message = ext.langFormat('inventory.gave_item', vars), type = 'success' }
+    )
+    Kora.bridge.sendNotify(
+        target,
+        { title = title, message = ext.langFormat('inventory.received_item', vars), type = 'success' }
+    )
 end
 
 -- Toast the buyer after a committed shop purchase (Config.kora_inventory.purchaseNotify):
@@ -2597,7 +2709,11 @@ local function intentGive(src, request)
             finishHooks(giveHandle, false)
             local rollbackOK, rollbackErr = addPlayer(src, removed.name, amount, slot, removed.info, 'give-rollback')
             if not rollbackOK then
-                Kora.logging.error('give.rollback_failed', 'Give rollback failed', { inventoryKey = session.primary, error = tostring(rollbackErr) })
+                Kora.logging.error(
+                    'give.rollback_failed',
+                    'Give rollback failed',
+                    { inventoryKey = session.primary, error = tostring(rollbackErr) }
+                )
             end
             return false, addedErr
         end
@@ -2658,7 +2774,12 @@ function ext.omnipackTake(src, request, session, shopKey)
     end
     return lock({ session.primary }, function()
         local _, shop, player = validSession(
-            src, request.token, shopKey, session.primary, request.secondaryRevision, request.primaryRevision
+            src,
+            request.token,
+            shopKey,
+            session.primary,
+            request.secondaryRevision,
+            request.primaryRevision
         )
         if not shop then
             return false, player
@@ -2762,7 +2883,8 @@ local function intentBuy(src, request)
             return false, buyErr
         end
         if price > 0 then
-            local paid, payErr = exports.kora_core:removeMoney(src, shopAccount(currentShop), total, 'kora_inventory-shop')
+            local paid, payErr =
+                exports.kora_core:removeMoney(src, shopAccount(currentShop), total, 'kora_inventory-shop')
             if not paid then
                 finishHooks(buyHandle, false)
                 return false, payErr
@@ -2828,7 +2950,12 @@ local function intentSync(src, request)
     session.lastSync = stamp
     TriggerClientEvent('kora_inventory:client:sessionPatched', src, session.token, patchView(session.primary, src))
     if session.secondary then
-        TriggerClientEvent('kora_inventory:client:sessionPatched', src, session.token, patchView(session.secondary, src))
+        TriggerClientEvent(
+            'kora_inventory:client:sessionPatched',
+            src,
+            session.token,
+            patchView(session.secondary, src)
+        )
     end
     return true
 end
@@ -2836,182 +2963,186 @@ end
 -- Sort / Stack all. Wrapped in a block so its helpers add no file-level locals
 -- (this file is close to Lua's limit of 200 locals per function).
 do
-local lastOrganize = {}
+    local lastOrganize = {}
 
----True while any of the player's useables is still running (the mid-use lock).
----Organizing is refused for that whole time, not just for the slot in use.
----@param src integer
----@return boolean
-local function isAnyUseBusy(src)
-    if config.blockWhileBusy == false or not busySlots[src] then
-        return false
-    end
-    for slot in pairs(busySlots[src]) do
-        if isSlotBusy(src, slot) then
-            return true
-        end
-    end
-    return false
-end
-
----Category of an item for Sort, read from the live item definition.
-local function organizeCategory(item)
-    local def = itemDef(item.name) or {}
-    if def.type == 'weapon' or def.weapon == true or item.type == 'weapon' then
-        return 'weapon'
-    end
-    if def.ammoType ~= nil or def.ammotype ~= nil or def.type == 'ammo' or item.type == 'ammo' then
-        return 'ammo'
-    end
-    if item.useable == true or def.useable == true then
-        return 'useable'
-    end
-    return 'other'
-end
-
----Largest stack of an item, from an optional `maxStack` on its definition.
-local function organizeMaxStack(item)
-    local def = itemDef(item.name)
-    return def and tonumber(def.maxStack) or nil
-end
-
----Sort / Stack all for one panel of the session. Validated exactly like a
----move (lease, both revisions, access, routing bucket, distance through
----validSession), re-validated under the inventory lock, and committed through
----the same funnel moves use: a single kora_core setPath for the player
----inventory, an in-place replacement for a secondary one. The browser names
----only an inventory the session was granted and a mode; the plan is computed
----from server state, so no item, slot or amount ever comes from the client.
-local function intentOrganize(src, request)
-    local settings = config.organize
-    local session = sessions[src]
-    if type(settings) ~= 'table' or settings.enabled == false then
-        return false, 'organizing is disabled'
-    end
-    if not session or type(request.payload) ~= 'table' then
-        return false, 'invalid session action'
-    end
-    local mode = request.payload.mode
-    if mode ~= 'sort' and mode ~= 'stack' then
-        return false, 'invalid organize mode'
-    end
-    if settings[mode] == false then
-        return false, 'organizing is disabled'
-    end
-    local targetKey = request.payload.inventory or session.primary
-    if targetKey ~= session.primary and targetKey ~= session.secondary then
-        return false, 'inventory not in session'
-    end
-    local expected = targetKey == session.primary and request.primaryRevision or request.secondaryRevision
-    local _, target, targetErr = validSession(src, request.token, targetKey, targetKey, expected, expected)
-    if not target then
-        return false, targetErr or 'stale inventory'
-    end
-    -- Both revisions of the session, from the client bridge's envelope and from
-    -- the browser's own payload, must still be current for every inventory
-    -- named. The payload's `revision` is the player's, `secondaryRevision` the
-    -- second panel's (the same shape a move carries).
-    local function stale(inventoryKey, ...)
-        if not inventoryKey then
+    ---True while any of the player's useables is still running (the mid-use lock).
+    ---Organizing is refused for that whole time, not just for the slot in use.
+    ---@param src integer
+    ---@return boolean
+    local function isAnyUseBusy(src)
+        if config.blockWhileBusy == false or not busySlots[src] then
             return false
         end
-        local values = table.pack(...)
-        for index = 1, values.n do
-            local value = values[index]
-            if value ~= nil and tonumber(value) ~= revision(inventoryKey) then
+        for slot in pairs(busySlots[src]) do
+            if isSlotBusy(src, slot) then
                 return true
             end
         end
         return false
     end
-    if stale(session.primary, request.primaryRevision, request.payload.revision)
-        or stale(session.secondary, request.secondaryRevision, request.payload.secondaryRevision) then
-        return false, 'stale inventory'
-    end
-    if target.type == 'shop' then
-        return false, 'shop inventories cannot be organized'
-    end
-    -- A searched / robbed player's pockets are a secondary panel too. The
-    -- commit below writes the plan into a player inventory, so organizing one
-    -- is only ever allowed for the caller's own.
-    if target.type == 'player' and target.source ~= src then
-        return false, 'cannot organize another player\'s inventory'
-    end
-    if target.blocked or target.durablePending then
-        return false, 'inventory is locked'
-    end
-    if isAnyUseBusy(target.type == 'player' and target.source or src) then
-        notifyBusyBlocked(src)
-        return false, BUSY_ERROR
-    end
-    local stamp = now()
-    local cooldown = math.max(0, tonumber(settings.cooldownMs) or 1000)
-    if lastOrganize[src] and stamp - lastOrganize[src] < cooldown then
-        return false, 'organizing too quickly'
-    end
-    lastOrganize[src] = stamp
 
-    return lock({ targetKey }, function()
-        -- Revalidate inside the critical section.
-        local _, current, currentErr = validSession(src, request.token, targetKey, targetKey, expected, expected)
-        if not current then
-            return false, currentErr or 'stale session'
+    ---Category of an item for Sort, read from the live item definition.
+    local function organizeCategory(item)
+        local def = itemDef(item.name) or {}
+        if def.type == 'weapon' or def.weapon == true or item.type == 'weapon' then
+            return 'weapon'
         end
-        if current.type == 'shop' or current.blocked or current.durablePending then
+        if def.ammoType ~= nil or def.ammotype ~= nil or def.type == 'ammo' or item.type == 'ammo' then
+            return 'ammo'
+        end
+        if item.useable == true or def.useable == true then
+            return 'useable'
+        end
+        return 'other'
+    end
+
+    ---Largest stack of an item, from an optional `maxStack` on its definition.
+    local function organizeMaxStack(item)
+        local def = itemDef(item.name)
+        return def and tonumber(def.maxStack) or nil
+    end
+
+    ---Sort / Stack all for one panel of the session. Validated exactly like a
+    ---move (lease, both revisions, access, routing bucket, distance through
+    ---validSession), re-validated under the inventory lock, and committed through
+    ---the same funnel moves use: a single kora_core setPath for the player
+    ---inventory, an in-place replacement for a secondary one. The browser names
+    ---only an inventory the session was granted and a mode; the plan is computed
+    ---from server state, so no item, slot or amount ever comes from the client.
+    local function intentOrganize(src, request)
+        local settings = config.organize
+        local session = sessions[src]
+        if type(settings) ~= 'table' or settings.enabled == false then
+            return false, 'organizing is disabled'
+        end
+        if not session or type(request.payload) ~= 'table' then
+            return false, 'invalid session action'
+        end
+        local mode = request.payload.mode
+        if mode ~= 'sort' and mode ~= 'stack' then
+            return false, 'invalid organize mode'
+        end
+        if settings[mode] == false then
+            return false, 'organizing is disabled'
+        end
+        local targetKey = request.payload.inventory or session.primary
+        if targetKey ~= session.primary and targetKey ~= session.secondary then
+            return false, 'inventory not in session'
+        end
+        local expected = targetKey == session.primary and request.primaryRevision or request.secondaryRevision
+        local _, target, targetErr = validSession(src, request.token, targetKey, targetKey, expected, expected)
+        if not target then
+            return false, targetErr or 'stale inventory'
+        end
+        -- Both revisions of the session, from the client bridge's envelope and from
+        -- the browser's own payload, must still be current for every inventory
+        -- named. The payload's `revision` is the player's, `secondaryRevision` the
+        -- second panel's (the same shape a move carries).
+        local function stale(inventoryKey, ...)
+            if not inventoryKey then
+                return false
+            end
+            local values = table.pack(...)
+            for index = 1, values.n do
+                local value = values[index]
+                if value ~= nil and tonumber(value) ~= revision(inventoryKey) then
+                    return true
+                end
+            end
+            return false
+        end
+        if
+            stale(session.primary, request.primaryRevision, request.payload.revision)
+            or stale(session.secondary, request.secondaryRevision, request.payload.secondaryRevision)
+        then
+            return false, 'stale inventory'
+        end
+        if target.type == 'shop' then
+            return false, 'shop inventories cannot be organized'
+        end
+        -- A searched / robbed player's pockets are a secondary panel too. The
+        -- commit below writes the plan into a player inventory, so organizing one
+        -- is only ever allowed for the caller's own.
+        if target.type == 'player' and target.source ~= src then
+            return false, "cannot organize another player's inventory"
+        end
+        if target.blocked or target.durablePending then
             return false, 'inventory is locked'
         end
-        if current.type == 'player' and current.source ~= src then
-            return false, 'cannot organize another player\'s inventory'
+        if isAnyUseBusy(target.type == 'player' and target.source or src) then
+            notifyBusyBlocked(src)
+            return false, BUSY_ERROR
         end
-        local keep = 0
-        if current.type == 'player' and settings.keepHotbar ~= false then
-            keep = math.max(0, math.min(current.slots, math.floor(tonumber(config.hotbarSlots) or 5)))
+        local stamp = now()
+        local cooldown = math.max(0, tonumber(settings.cooldownMs) or 1000)
+        if lastOrganize[src] and stamp - lastOrganize[src] < cooldown then
+            return false, 'organizing too quickly'
         end
-        local plan, planErr = inventory.organize.plan(current.items, current.slots, mode, {
-            keepSlots = keep,
-            order = type(settings.sortOrder) == 'table' and settings.sortOrder or nil,
-            classify = organizeCategory,
-            maxStack = organizeMaxStack,
-            merge = decayHelpers.merge,
-        })
-        if not plan then
-            return false, planErr
-        end
-        if not plan.changed then
-            -- Nothing to do. Re-send the (unchanged) panel anyway so a browser
-            -- waiting for the confirming patch is never left hanging.
-            broadcast(targetKey)
-            return true, { changed = false, revision = revision(targetKey) }
-        end
-        -- Weight never changes; refuse rather than commit a plan that would.
-        if math.abs(inventory.totalWeight(plan.items) - inventory.totalWeight(current.items)) > 1e-6 then
-            return false, 'plan mismatch'
-        end
-        if current.type == 'player' then
-            local ok, err = playerSetPath(current.source, { 'items' }, plan.items)
-            if not ok then
-                return false, err or 'inventory write failed'
-            end
-        else
-            -- Same table, new contents: other code may hold the reference.
-            for slot in pairs(current.items) do
-                current.items[slot] = nil
-            end
-            for slot, item in pairs(plan.items) do
-                current.items[slot] = item
-            end
-        end
-        bump(targetKey)
-        broadcast(targetKey)
-        recordAudit('organize', src, { inventory = targetKey, mode = mode })
-        return true, { changed = true, revision = revision(targetKey) }
-    end)
-end
+        lastOrganize[src] = stamp
 
-inventory._organize = {
-    intent = intentOrganize,
-    forget = function(src) lastOrganize[src] = nil end,
-}
+        return lock({ targetKey }, function()
+            -- Revalidate inside the critical section.
+            local _, current, currentErr = validSession(src, request.token, targetKey, targetKey, expected, expected)
+            if not current then
+                return false, currentErr or 'stale session'
+            end
+            if current.type == 'shop' or current.blocked or current.durablePending then
+                return false, 'inventory is locked'
+            end
+            if current.type == 'player' and current.source ~= src then
+                return false, "cannot organize another player's inventory"
+            end
+            local keep = 0
+            if current.type == 'player' and settings.keepHotbar ~= false then
+                keep = math.max(0, math.min(current.slots, math.floor(tonumber(config.hotbarSlots) or 5)))
+            end
+            local plan, planErr = inventory.organize.plan(current.items, current.slots, mode, {
+                keepSlots = keep,
+                order = type(settings.sortOrder) == 'table' and settings.sortOrder or nil,
+                classify = organizeCategory,
+                maxStack = organizeMaxStack,
+                merge = decayHelpers.merge,
+            })
+            if not plan then
+                return false, planErr
+            end
+            if not plan.changed then
+                -- Nothing to do. Re-send the (unchanged) panel anyway so a browser
+                -- waiting for the confirming patch is never left hanging.
+                broadcast(targetKey)
+                return true, { changed = false, revision = revision(targetKey) }
+            end
+            -- Weight never changes; refuse rather than commit a plan that would.
+            if math.abs(inventory.totalWeight(plan.items) - inventory.totalWeight(current.items)) > 1e-6 then
+                return false, 'plan mismatch'
+            end
+            if current.type == 'player' then
+                local ok, err = playerSetPath(current.source, { 'items' }, plan.items)
+                if not ok then
+                    return false, err or 'inventory write failed'
+                end
+            else
+                -- Same table, new contents: other code may hold the reference.
+                for slot in pairs(current.items) do
+                    current.items[slot] = nil
+                end
+                for slot, item in pairs(plan.items) do
+                    current.items[slot] = item
+                end
+            end
+            bump(targetKey)
+            broadcast(targetKey)
+            recordAudit('organize', src, { inventory = targetKey, mode = mode })
+            return true, { changed = true, revision = revision(targetKey) }
+        end)
+    end
+
+    inventory._organize = {
+        intent = intentOrganize,
+        forget = function(src)
+            lastOrganize[src] = nil
+        end,
+    }
 end
 
 -- Searcher opens a bag in the inventory of the player they are searching.
@@ -3044,7 +3175,12 @@ function ext.intentOpenTargetContainer(src, request)
     -- Exactly the checks a move out of this inventory gets: lease, cuffed /
     -- downed, access, both revisions.
     local _, target, primary = validSession(
-        src, request.token, session.secondary, session.primary, request.secondaryRevision, request.primaryRevision
+        src,
+        request.token,
+        session.secondary,
+        session.primary,
+        request.secondaryRevision,
+        request.primaryRevision
     )
     if not target then
         return false, primary
@@ -3089,8 +3225,12 @@ function ext.intentOpenTargetContainer(src, request)
             if not fresh then
                 return false, freshErr or 'stale session'
             end
-            if fresh.type ~= 'player' or fresh.source ~= targetSrc or not fresh.items[slot]
-                or fresh.items[slot].name ~= itemName then
+            if
+                fresh.type ~= 'player'
+                or fresh.source ~= targetSrc
+                or not fresh.items[slot]
+                or fresh.items[slot].name ~= itemName
+            then
                 return false, 'invalid item slot'
             end
             return true
@@ -3596,7 +3736,9 @@ end
 
 local function getUseable(name)
     local handler = useables[name] or builtInUseables[name]
-    if handler then return { func = handler, resource = useableResources[name] or resourceName } end
+    if handler then
+        return { func = handler, resource = useableResources[name] or resourceName }
+    end
 end
 -- Internal, registry-driven handlers (weapons/ammunition) live below explicit
 -- resource registrations so a gameplay resource can intentionally override
@@ -3976,7 +4118,9 @@ local function registerStash(id, label, slots, maxWeight, owner, groups, coords,
         return key('stash', id)
     end
     local inv = secondary('stash', id, opts)
-    if inv.policyOwner then return inv.key end
+    if inv.policyOwner then
+        return inv.key
+    end
     -- Re-registration retains contents but refreshes the live access boundary.
     -- This matters for resources whose fixtures can be edited at runtime.
     ext.refreshRegistration(inv, opts)
@@ -3984,37 +4128,84 @@ local function registerStash(id, label, slots, maxWeight, owner, groups, coords,
 end
 
 local function registerStashPolicy(id, options, callback)
-    if type(id) ~= 'string' or #id < 1 or #id > 128 or type(options) ~= 'table' or not inventory.isCallable(callback) then
+    if
+        type(id) ~= 'string'
+        or #id < 1
+        or #id > 128
+        or type(options) ~= 'table'
+        or not inventory.isCallable(callback)
+    then
         return false, 'stash id, options and callable policy are required'
     end
     local persistence = inventory.persistence
-    if not persistence or not persistence.getStatus().ready or config.persistence.enabled == false then return false, 'inventory persistence unavailable' end
+    if not persistence or not persistence.getStatus().ready or config.persistence.enabled == false then
+        return false, 'inventory persistence unavailable'
+    end
     local owner = GetInvokingResource() or resourceName
-    if options.slots ~= nil and (type(options.slots) ~= 'number' or options.slots % 1 ~= 0 or options.slots < 1 or options.slots > 10000) then return false, 'invalid stash slots' end
-    if options.maxWeight ~= nil and (type(options.maxWeight) ~= 'number' or options.maxWeight ~= options.maxWeight or options.maxWeight < 0 or options.maxWeight == math.huge) then return false, 'invalid stash weight' end
+    if
+        options.slots ~= nil
+        and (type(options.slots) ~= 'number' or options.slots % 1 ~= 0 or options.slots < 1 or options.slots > 10000)
+    then
+        return false, 'invalid stash slots'
+    end
+    if
+        options.maxWeight ~= nil
+        and (
+            type(options.maxWeight) ~= 'number'
+            or options.maxWeight ~= options.maxWeight
+            or options.maxWeight < 0
+            or options.maxWeight == math.huge
+        )
+    then
+        return false, 'invalid stash weight'
+    end
     if options.coords ~= nil then
         local points = inventory.coordinateList(options.coords)
-        if #points == 0 then return false, 'invalid stash coordinates' end
+        if #points == 0 then
+            return false, 'invalid stash coordinates'
+        end
         for _, point in ipairs(points) do
             for _, axis in ipairs({ 'x', 'y', 'z' }) do
                 local value = point[axis]
-                if type(value) ~= 'number' or value ~= value or math.abs(value) == math.huge then return false, 'invalid stash coordinates' end
+                if type(value) ~= 'number' or value ~= value or math.abs(value) == math.huge then
+                    return false, 'invalid stash coordinates'
+                end
             end
         end
     end
-    if options.distance ~= nil and (type(options.distance) ~= 'number' or options.distance ~= options.distance or options.distance <= 0 or options.distance == math.huge) then return false, 'invalid stash distance' end
+    if
+        options.distance ~= nil
+        and (
+            type(options.distance) ~= 'number'
+            or options.distance ~= options.distance
+            or options.distance <= 0
+            or options.distance == math.huge
+        )
+    then
+        return false, 'invalid stash distance'
+    end
     return lock({ key('stash', id) }, function()
         local inv, _, restoreErr = secondary('stash', id, { _requirePersistence = true })
-        if not inv then return false, restoreErr end
-        if inv.id ~= id then return false, 'stash identifier collides with existing storage' end
-        if inv.policyOwner and inv.policyOwner ~= owner then return false, 'stash policy belongs to another resource' end
-        if inv.durablePending then return false, 'inventory recovery is being reconciled' end
+        if not inv then
+            return false, restoreErr
+        end
+        if inv.id ~= id then
+            return false, 'stash identifier collides with existing storage'
+        end
+        if inv.policyOwner and inv.policyOwner ~= owner then
+            return false, 'stash policy belongs to another resource'
+        end
+        if inv.durablePending then
+            return false, 'inventory recovery is being reconciled'
+        end
         local prepared = inventory.copy(inv)
         ext.refreshRegistration(prepared, options, true)
         prepared.access, prepared.accessRequired, prepared.policyOwner = callback, true, owner
         inv.access, inv.accessRequired, inv.policyOwner = nil, true, owner
         local saved, err = persistence.save(prepared)
-        if not saved then return false, err end
+        if not saved then
+            return false, err
+        end
         prepared._policyPersisted = true
         inventories[inv.key] = prepared
         closeSessionsFor(inv.key, 'stash policy updated')
@@ -4023,10 +4214,16 @@ local function registerStashPolicy(id, options, callback)
 end
 
 local function rebindStashPolicy(id, callback)
-    if type(id) ~= 'string' or not inventory.isCallable(callback) then return false, 'stash id and callable policy are required' end
+    if type(id) ~= 'string' or not inventory.isCallable(callback) then
+        return false, 'stash id and callable policy are required'
+    end
     local inv, _, restoreErr = secondary('stash', id, { _requirePersistence = true })
-    if not inv then return false, restoreErr end
-    if inv.id ~= id or not inv._policyPersisted or inv.policyOwner ~= (GetInvokingResource() or resourceName) then return false, 'persisted stash policy is not owned by this resource' end
+    if not inv then
+        return false, restoreErr
+    end
+    if inv.id ~= id or not inv._policyPersisted or inv.policyOwner ~= (GetInvokingResource() or resourceName) then
+        return false, 'persisted stash policy is not owned by this resource'
+    end
     -- Recovery may still own the durable source transition. Rebinding only the
     -- handler must never flush its pre-commit item snapshot over that result.
     inv.access, inv.accessRequired = callback, true
@@ -4036,7 +4233,9 @@ end
 
 local function unregisterStashPolicy(id)
     local inv = inventories[key('stash', id)]
-    if not inv or inv.policyOwner ~= (GetInvokingResource() or resourceName) then return false, 'stash policy is not owned by this resource' end
+    if not inv or inv.policyOwner ~= (GetInvokingResource() or resourceName) then
+        return false, 'stash policy is not owned by this resource'
+    end
     inv.access, inv.accessRequired = nil, true
     closeSessionsFor(inv.key, 'stash policy unavailable')
     return true
@@ -4044,13 +4243,19 @@ end
 
 local function setStashBlocked(id, blocked)
     local inv = inventories[key('stash', id)]
-    if type(blocked) ~= 'boolean' or not inv or inv.policyOwner ~= (GetInvokingResource() or resourceName) then return false, 'stash policy is not owned by this resource' end
-    if inv.durablePending then return false, 'inventory recovery is being reconciled' end
+    if type(blocked) ~= 'boolean' or not inv or inv.policyOwner ~= (GetInvokingResource() or resourceName) then
+        return false, 'stash policy is not owned by this resource'
+    end
+    if inv.durablePending then
+        return false, 'inventory recovery is being reconciled'
+    end
     return lock({ inv.key }, function()
         local prepared = inventory.copy(inv)
         prepared.blocked = blocked
         local saved, err = inventory.persistence.save(prepared)
-        if not saved then return false, err end
+        if not saved then
+            return false, err
+        end
         inv.blocked = blocked
         closeSessionsFor(inv.key, 'stash state changed')
         return true
@@ -4098,7 +4303,9 @@ local function normaliseShopStock(rows, slots)
             return nil, ('invalid shop item in slot %d: %s'):format(slot, tostring(err))
         end
         -- Shelf stock never ages; a purchase is stamped by the player add path.
-        if inventory.decay then inventory.decay.unstampItem(item) end
+        if inventory.decay then
+            inventory.decay.unstampItem(item)
+        end
         item.price = price
         entries[slot] = item
     end
@@ -4342,8 +4549,7 @@ local function registerHook(eventName, callback, options)
     local index = (hookCounters[eventName] or 0) + 1
     hookCounters[eventName] = index
     local id = ('%s:%s:%s'):format(owner, eventName, index)
-    hooks[eventName][#hooks[eventName] + 1] =
-        { id = id, callback = callback, options = options or {}, owner = owner }
+    hooks[eventName][#hooks[eventName] + 1] = { id = id, callback = callback, options = options or {}, owner = owner }
     return id
 end
 function ext.removeHooksOwnedBy(owner, id)
@@ -4476,7 +4682,9 @@ local function rekeySecondary(reference, newKind, newId)
     if inv.type == 'player' then
         return nil, 'player inventories cannot be rekeyed'
     end
-    if inv._legacyDeletePending then return nil, 'inventory busy' end
+    if inv._legacyDeletePending then
+        return nil, 'inventory busy'
+    end
 
     local newKey = key(newKind or inv.type, newId)
     if newKey == oldKey then
@@ -4524,7 +4732,9 @@ local function removeSecondaryInventory(reference)
     if inv.type == 'player' then
         return false, 'player inventories are owned by kora_core'
     end
-    if inv._legacyDeletePending then return false, 'inventory busy' end
+    if inv._legacyDeletePending then
+        return false, 'inventory busy'
+    end
 
     inventories[inventoryKey] = nil
     if inventory.persistence and inventory.persistence.delete then
@@ -4544,8 +4754,12 @@ setInventoryItems = function(reference, items)
     if not inventoryKey or not inv then
         return false, 'inventory not found'
     end
-    if inv.durablePending then return false, 'inventory recovery is being reconciled' end
-    if inv.blocked then return false, 'inventory is locked' end
+    if inv.durablePending then
+        return false, 'inventory recovery is being reconciled'
+    end
+    if inv.blocked then
+        return false, 'inventory is locked'
+    end
     if type(items) ~= 'table' then
         return false, 'items must be a table'
     end
@@ -4570,8 +4784,7 @@ setInventoryItems = function(reference, items)
     -- is not a container load: RegisterShop never weighs the seed either), so
     -- a restock cannot be refused for weight. Every other inventory, and any
     -- shop that keeps the default, stays capped at maxWeight.
-    if not (inv.type == 'shop' and inv.weightLimit == false)
-        and inventory.totalWeight(checked) > inv.maxWeight then
+    if not (inv.type == 'shop' and inv.weightLimit == false) and inventory.totalWeight(checked) > inv.maxWeight then
         return false, 'over weight'
     end
     inv.items = checked
@@ -4710,23 +4923,40 @@ local function deleteLegacyPoliceTrash(callback)
         local function delete()
             while true do
                 local status = getPersistenceStatus()
-                if not status.enabled then return nil, 'inventory persistence is disabled' end
-                if status.lastError then return nil, status.lastError end
-                if status.ready then break end
-                if now() >= deadline then return nil, 'inventory persistence readiness timed out' end
+                if not status.enabled then
+                    return nil, 'inventory persistence is disabled'
+                end
+                if status.lastError then
+                    return nil, status.lastError
+                end
+                if status.ready then
+                    break
+                end
+                if now() >= deadline then
+                    return nil, 'inventory persistence readiness timed out'
+                end
                 Wait(0)
             end
             local inventoryKey, persistence = key('stash', 'policetrash'), inventory.persistence
             while true do
                 local ok, err, affectedRows = lock({ inventoryKey }, function()
                     local original = inventories[inventoryKey]
-                    if original and original.durablePending then return false, 'inventory recovery is being reconciled' end
+                    if original and original.durablePending then
+                        return false, 'inventory recovery is being reconciled'
+                    end
                     -- Keep a blocked record visible while SQL yields. A trusted
                     -- registration cannot reload stale storage into this key.
-                    local inv = original or {
-                        key = inventoryKey, type = 'stash', id = 'policetrash', label = 'policetrash',
-                        slots = config.defaultSlots, maxWeight = config.defaultMaxWeight, items = {}, revision = 0,
-                    }
+                    local inv = original
+                        or {
+                            key = inventoryKey,
+                            type = 'stash',
+                            id = 'policetrash',
+                            label = 'policetrash',
+                            slots = config.defaultSlots,
+                            maxWeight = config.defaultMaxWeight,
+                            items = {},
+                            revision = 0,
+                        }
                     local wasBlocked = inv.blocked
                     inv.blocked, inv._legacyDeletePending = true, true
                     inventories[inventoryKey] = inv
@@ -4735,8 +4965,13 @@ local function deleteLegacyPoliceTrash(callback)
                         deleted, deleteError, rows = persistence.withLock('stash', 'policetrash', function()
                             return persistence.deleteLegacyPoliceTrash()
                         end)
-                        if deleteError ~= 'inventory persistence busy' then break end
-                        if now() >= deadline then deleteError = 'inventory persistence drain timed out'; break end
+                        if deleteError ~= 'inventory persistence busy' then
+                            break
+                        end
+                        if now() >= deadline then
+                            deleteError = 'inventory persistence drain timed out'
+                            break
+                        end
                         Wait(0)
                     until false
                     inv.blocked, inv._legacyDeletePending = wasBlocked, nil
@@ -4751,20 +4986,36 @@ local function deleteLegacyPoliceTrash(callback)
                     secondaryGenerations[inventoryKey] = (secondaryGenerations[inventoryKey] or 0) + 1
                     inventories[inventoryKey] = nil
                     for src, session in pairs(sessions) do
-                        if session.secondary == inventoryKey then close(src, 'inventory deleted') end
+                        if session.secondary == inventoryKey then
+                            close(src, 'inventory deleted')
+                        end
                     end
                     return true, nil, rows
                 end)
-                if ok then return affectedRows end
-                if err ~= 'inventory busy' then return nil, err end
-                if now() >= deadline then return nil, 'inventory mutation drain timed out' end
+                if ok then
+                    return affectedRows
+                end
+                if err ~= 'inventory busy' then
+                    return nil, err
+                end
+                if now() >= deadline then
+                    return nil, 'inventory mutation drain timed out'
+                end
                 Wait(0)
             end
         end
         local ok, affectedRows, err = xpcall(delete, debug.traceback)
-        if not ok then affectedRows, err = nil, affectedRows end
+        if not ok then
+            affectedRows, err = nil, affectedRows
+        end
         local replied, replyError = pcall(callback, affectedRows, err)
-        if not replied then Kora.logging.warn('legacy_sql.reply_unavailable', 'Legacy SQL reply unavailable', { error = tostring(replyError) }) end
+        if not replied then
+            Kora.logging.warn(
+                'legacy_sql.reply_unavailable',
+                'Legacy SQL reply unavailable',
+                { error = tostring(replyError) }
+            )
+        end
     end)
 end
 
@@ -4793,15 +5044,24 @@ local function phoneItemTransaction(src, request)
     if not validSlot(slot) or not validId(serial) then
         return false, 'invalid phone identity'
     end
-    if op ~= 'bindHandset' and op ~= 'bindSim' and op ~= 'insertSim' and op ~= 'removeSim' and op ~= 'resell' and op ~= 'replaceSim' then
+    if
+        op ~= 'bindHandset'
+        and op ~= 'bindSim'
+        and op ~= 'insertSim'
+        and op ~= 'removeSim'
+        and op ~= 'resell'
+        and op ~= 'replaceSim'
+    then
         return false, 'unknown phone operation'
     end
     if request.legacySimId ~= nil and (op ~= 'bindHandset' or not validId(request.legacySimId)) then
         return false, 'invalid legacy SIM identity'
     end
     local moneyAmount = op == 'resell' and request.payout or op == 'replaceSim' and request.fee or nil
-    if (op == 'resell' or op == 'replaceSim') and (type(moneyAmount) ~= 'number'
-        or moneyAmount < 0 or moneyAmount > 100000000 or moneyAmount % 1 ~= 0) then
+    if
+        (op == 'resell' or op == 'replaceSim')
+        and (type(moneyAmount) ~= 'number' or moneyAmount < 0 or moneyAmount > 100000000 or moneyAmount % 1 ~= 0)
+    then
         return false, 'invalid phone service amount'
     end
     if op == 'replaceSim' and (not validId(request.newSimId) or request.newSimId == request.simId) then
@@ -4810,49 +5070,77 @@ local function phoneItemTransaction(src, request)
     local saleShopKey
     local lockKeys = { playerKey(src) }
     if request.shopId ~= nil then
-        if op ~= 'resell' or type(request.shopId) ~= 'string' or #request.shopId > 128
-            or request.shopId:sub(1,8) ~= 'kora_phone:' or type(request.salePrice) ~= 'number'
-            or request.salePrice < 0 or request.salePrice > 100000000 or request.salePrice % 1 ~= 0 then
+        if
+            op ~= 'resell'
+            or type(request.shopId) ~= 'string'
+            or #request.shopId > 128
+            or request.shopId:sub(1, 8) ~= 'kora_phone:'
+            or type(request.salePrice) ~= 'number'
+            or request.salePrice < 0
+            or request.salePrice > 100000000
+            or request.salePrice % 1 ~= 0
+        then
             return false, 'invalid phone resale shop'
         end
         saleShopKey = key('shop', request.shopId)
-        lockKeys[#lockKeys+1] = saleShopKey
+        lockKeys[#lockKeys + 1] = saleShopKey
     end
     return lock(lockKeys, function()
-        if not playerData(src) then return false, 'player unavailable' end
+        if not playerData(src) then
+            return false, 'player unavailable'
+        end
         local items = inventory.copy(playerItems(src))
         local handset = items[slot]
-        if not handset or handset.amount ~= 1 then return false, 'item missing or stacked' end
+        if not handset or handset.amount ~= 1 then
+            return false, 'item missing or stacked'
+        end
         local def = itemDef(handset.name)
         local isSim = op == 'bindSim'
-        if not def or def.unique ~= true or (isSim and handset.name ~= 'phone_sim')
-            or (not isSim and not phoneHandsets[handset.name]) then
+        if
+            not def
+            or def.unique ~= true
+            or (isSim and handset.name ~= 'phone_sim')
+            or (not isSim and not phoneHandsets[handset.name])
+        then
             return false, 'unsupported phone item'
         end
         handset.info = inventory.copy(handset.info or handset.metadata or {})
         local idField = isSim and 'simId' or 'handsetId'
         local returnedSim
         if op == 'bindHandset' or isSim then
-            if request.itemName ~= handset.name then return false, 'item changed' end
+            if request.itemName ~= handset.name then
+                return false, 'item changed'
+            end
             local currentId = handset.info[idField]
             if currentId ~= nil then
-                if currentId ~= serial then return false, 'identity already bound' end
+                if currentId ~= serial then
+                    return false, 'identity already bound'
+                end
                 return true, nil, inventory.copy(handset)
             end
             if op == 'bindHandset' and request.legacySimId then
-                if handset.info.phoneSimId ~= nil then return false, 'SIM slot occupied' end
+                if handset.info.phoneSimId ~= nil then
+                    return false, 'SIM slot occupied'
+                end
                 handset.info.phoneSimId = request.legacySimId
                 handset.info.phoneSimInfo = { simId = request.legacySimId }
             end
             handset.info[idField] = serial
         else
-            if handset.info.handsetId ~= serial then return false, 'handset changed' end
+            if handset.info.handsetId ~= serial then
+                return false, 'handset changed'
+            end
             if op == 'resell' then
                 if handset.info.phoneSimId ~= nil or handset.info.phoneSimInfo ~= nil then
                     return false, 'remove SIM before resale'
                 end
-                if request.itemName and request.itemName ~= handset.name then return false, 'item changed' end
-            elseif not (op == 'replaceSim' and (request.simId == nil or request.simId == '')) and not validId(request.simId) then
+                if request.itemName and request.itemName ~= handset.name then
+                    return false, 'item changed'
+                end
+            elseif
+                not (op == 'replaceSim' and (request.simId == nil or request.simId == ''))
+                and not validId(request.simId)
+            then
                 return false, 'invalid SIM identity'
             end
             if op == 'resell' then
@@ -4863,61 +5151,96 @@ local function phoneItemTransaction(src, request)
                     if handset.info.phoneSimId ~= nil or handset.info.phoneSimInfo ~= nil then
                         return false, 'inserted SIM changed'
                     end
-                elseif handset.info.phoneSimId ~= request.simId or type(handset.info.phoneSimInfo) ~= 'table'
-                    or handset.info.phoneSimInfo.simId ~= request.simId then
+                elseif
+                    handset.info.phoneSimId ~= request.simId
+                    or type(handset.info.phoneSimInfo) ~= 'table'
+                    or handset.info.phoneSimInfo.simId ~= request.simId
+                then
                     return false, 'inserted SIM changed'
                 end
                 handset.info.phoneSimId = request.newSimId
                 handset.info.phoneSimInfo = { simId = request.newSimId }
             elseif op == 'insertSim' then
-                if handset.info.phoneSimId ~= nil then return false, 'SIM slot occupied' end
+                if handset.info.phoneSimId ~= nil then
+                    return false, 'SIM slot occupied'
+                end
                 local simSlot = request.simSlot
-                if not validSlot(simSlot) or simSlot == slot then return false, 'invalid SIM slot' end
+                if not validSlot(simSlot) or simSlot == slot then
+                    return false, 'invalid SIM slot'
+                end
                 local sim = items[simSlot]
                 local simDef = sim and itemDef(sim.name)
                 local simInfo = sim and (sim.info or sim.metadata)
-                if not sim or sim.name ~= 'phone_sim' or sim.amount ~= 1 or not simDef or simDef.unique ~= true
-                    or type(simInfo) ~= 'table' or simInfo.simId ~= request.simId then
+                if
+                    not sim
+                    or sim.name ~= 'phone_sim'
+                    or sim.amount ~= 1
+                    or not simDef
+                    or simDef.unique ~= true
+                    or type(simInfo) ~= 'table'
+                    or simInfo.simId ~= request.simId
+                then
                     return false, 'SIM changed'
                 end
                 handset.info.phoneSimId = request.simId
                 handset.info.phoneSimInfo = inventory.copy(simInfo)
                 items[simSlot] = nil
             else
-                if handset.info.phoneSimId ~= request.simId or type(handset.info.phoneSimInfo) ~= 'table'
-                    or handset.info.phoneSimInfo.simId ~= request.simId then
+                if
+                    handset.info.phoneSimId ~= request.simId
+                    or type(handset.info.phoneSimInfo) ~= 'table'
+                    or handset.info.phoneSimInfo.simId ~= request.simId
+                then
                     return false, 'inserted SIM changed'
                 end
                 local freeSlot = inventory.firstFreeSlot(items, config.playerSlots)
-                if not freeSlot then return false, 'no free slot' end
+                if not freeSlot then
+                    return false, 'no free slot'
+                end
                 local err
                 returnedSim, err = buildItem('phone_sim', 1, freeSlot, handset.info.phoneSimInfo)
-                if not returnedSim or not returnedSim.unique then return false, err or 'unsupported SIM item' end
+                if not returnedSim or not returnedSim.unique then
+                    return false, err or 'unsupported SIM item'
+                end
                 items[freeSlot] = returnedSim
                 handset.info.phoneSimId, handset.info.phoneSimInfo = nil, nil
             end
         end
         handset.metadata = inventory.copy(handset.info)
-        if op ~= 'resell' then items[slot] = handset end
+        if op ~= 'resell' then
+            items[slot] = handset
+        end
         local saleShop, saleStock
         if saleShopKey then
             saleShop = getInventory(saleShopKey)
-            if not saleShop or saleShop.type ~= 'shop' then return false, 'shop not found' end
+            if not saleShop or saleShop.type ~= 'shop' then
+                return false, 'shop not found'
+            end
             local allowed, accessErr = canAccess(src, saleShop)
-            if not allowed then return false, accessErr end
+            if not allowed then
+                return false, accessErr
+            end
             saleStock = inventory.copy(saleShop.stock or saleShop.items or {})
             for _, stocked in pairs(saleStock) do
                 local metadata = stocked.info or stocked.metadata
-                if metadata and metadata.handsetId == serial then return false, 'handset already stocked' end
+                if metadata and metadata.handsetId == serial then
+                    return false, 'handset already stocked'
+                end
             end
             local saleSlot = inventory.firstFreeSlot(saleStock, saleShop.slots)
-            if not saleSlot then return false, 'phone shop is full' end
+            if not saleSlot then
+                return false, 'phone shop is full'
+            end
             local stockItem, stockErr = buildItem(handset.name, 1, saleSlot, handset.info)
-            if not stockItem then return false, stockErr end
+            if not stockItem then
+                return false, stockErr
+            end
             copyItemExtensions(stockItem, handset)
             stockItem.price = request.salePrice
             saleStock[saleSlot] = stockItem
-            if inventory.totalWeight(saleStock) > saleShop.maxWeight then return false, 'phone shop is over weight' end
+            if inventory.totalWeight(saleStock) > saleShop.maxWeight then
+                return false, 'phone shop is over weight'
+            end
         end
         -- Phone-service amounts are exact, untaxed amounts, including refunds.
         -- No yielded SQL belongs inside this bounded inventory/money operation.
@@ -4926,28 +5249,50 @@ local function phoneItemTransaction(src, request)
         local beforeRevision = revision(playerKey(src))
         local beforeShopRevision = saleShopKey and revision(saleShopKey)
         if moneyAmount and moneyAmount > 0 then
-            local paid, err = exports.kora_core[moneyAction](exports.kora_core, src, 'bank', moneyAmount, 'kora_phone-' .. op, true)
-            if not paid then return false, err or 'bank service unavailable' end
+            local paid, err =
+                exports.kora_core[moneyAction](exports.kora_core, src, 'bank', moneyAmount, 'kora_phone-' .. op, true)
+            if not paid then
+                return false, err or 'bank service unavailable'
+            end
         end
         local function refund()
             if moneyAmount and moneyAmount > 0 then
-                local refunded = exports.kora_core[refundAction](exports.kora_core, src, 'bank', moneyAmount, 'kora_phone-service-rollback', true)
-                if not refunded then Kora.logging.error('phone.compensation_failed', 'Phone bank compensation failed', { playerId = src }) end
+                local refunded = exports.kora_core[refundAction](
+                    exports.kora_core,
+                    src,
+                    'bank',
+                    moneyAmount,
+                    'kora_phone-service-rollback',
+                    true
+                )
+                if not refunded then
+                    Kora.logging.error(
+                        'phone.compensation_failed',
+                        'Phone bank compensation failed',
+                        { playerId = src }
+                    )
+                end
                 return refunded
             end
             return true
         end
         -- Money change event subscribers may run synchronously; never overwrite
         -- an inventory they changed while observing the payment.
-        if revision(playerKey(src)) ~= beforeRevision or (saleShopKey and revision(saleShopKey) ~= beforeShopRevision) then
-            if not refund() then return false, 'bank compensation failed' end
+        if
+            revision(playerKey(src)) ~= beforeRevision or (saleShopKey and revision(saleShopKey) ~= beforeShopRevision)
+        then
+            if not refund() then
+                return false, 'bank compensation failed'
+            end
             return false, 'inventory changed during payment'
         end
         -- replacePlayerItems validates all registry definitions, capacity and
         -- unchanged physical cash before its single kora_core funnel write.
         local ok, err = replacePlayerItems(src, items)
         if not ok then
-            if not refund() then return false, 'bank compensation failed' end
+            if not refund() then
+                return false, 'bank compensation failed'
+            end
             return false, err
         end
         if saleShop then
@@ -4956,8 +5301,13 @@ local function phoneItemTransaction(src, request)
             saleShop.stock, saleShop.items = saleStock, saleStock
             bump(saleShopKey)
             broadcast(saleShopKey)
-            recordAudit('phoneResale', src, { shop = request.shopId, item = handset.name,
-                handsetId = serial, payout = moneyAmount, price = request.salePrice })
+            recordAudit('phoneResale', src, {
+                shop = request.shopId,
+                item = handset.name,
+                handsetId = serial,
+                payout = moneyAmount,
+                price = request.salePrice,
+            })
         end
         return true, nil, inventory.copy(op == 'resell' and handset or items[slot]), inventory.copy(returnedSim)
     end)
@@ -5073,15 +5423,24 @@ local physicalCashApi = {
 -- Only the exports that can create (or, optionally, remove) items are wrapped,
 -- so read-only exports pay nothing.
 do
-local captureInvoker = inventory.auditLog and inventory.auditLog.wrapExport or function(fn) return fn end
-local auditedExports = {
-    addItem = true, AddItem = true, removeItem = true, RemoveItem = true,
-    setItems = true, SetInventory = true, stashSet = true, SetStashItems = true,
-    buyItem = true, BuyItem = true,
-}
-for name, fn in pairs(api) do
-    exports(name, auditedExports[name] and captureInvoker(fn) or fn)
-end
+    local captureInvoker = inventory.auditLog and inventory.auditLog.wrapExport or function(fn)
+        return fn
+    end
+    local auditedExports = {
+        addItem = true,
+        AddItem = true,
+        removeItem = true,
+        RemoveItem = true,
+        setItems = true,
+        SetInventory = true,
+        stashSet = true,
+        SetStashItems = true,
+        buyItem = true,
+        BuyItem = true,
+    }
+    for name, fn in pairs(api) do
+        exports(name, auditedExports[name] and captureInvoker(fn) or fn)
+    end
 end
 for name, fn in pairs(physicalCashApi) do
     exports(name, fn)
@@ -5094,9 +5453,14 @@ inventory.api = api
 -- so they are limited here (needs kora_lib with Kora.guard). Config.kora_inventory.requestRateLimit.max = 0 turns it off.
 local function withinRequestRate(src)
     local limit = config.requestRateLimit
-    if type(limit) ~= 'table' or (tonumber(limit.max) or 0) < 1 then return true end
-    local allowed = Kora.guard.rate(src, 'inventory:request', math.floor(limit.max), math.floor(tonumber(limit.window) or 10000))
-    if not allowed then Kora.guard.violation(src, 'inventory.rate') end
+    if type(limit) ~= 'table' or (tonumber(limit.max) or 0) < 1 then
+        return true
+    end
+    local allowed =
+        Kora.guard.rate(src, 'inventory:request', math.floor(limit.max), math.floor(tonumber(limit.window) or 10000))
+    if not allowed then
+        Kora.guard.violation(src, 'inventory.rate')
+    end
     return allowed
 end
 
@@ -5158,7 +5522,9 @@ RegisterNetEvent('kora_inventory:server:intent', function(request)
 end)
 -- These callbacks share the request bucket above instead of kora_lib's default per-callback limit.
 Kora.callback.register('kora_inventory:server:open', function(src, invType, data)
-    if not withinRequestRate(src) then return false, 'too many requests' end
+    if not withinRequestRate(src) then
+        return false, 'too many requests'
+    end
     return openInventory(src, invType, data)
 end, { rateLimit = false })
 -- Server-side time a request took, logged when it exceeds
@@ -5171,14 +5537,24 @@ local function timedRequest(action, src, handler, request)
     local elapsed = GetGameTimer() - started
     local threshold = tonumber(config.slowRequestMs) or 0
     -- Opening a searched bag runs its progress bar inside the request.
-    if threshold > 0 and elapsed >= threshold and not (type(request) == 'table' and request.action == 'openTargetContainer') then
-        Kora.logging.warn('request.slow', 'Slow inventory request', { action = action, playerId = src, elapsedMs = elapsed })
+    if
+        threshold > 0
+        and elapsed >= threshold
+        and not (type(request) == 'table' and request.action == 'openTargetContainer')
+    then
+        Kora.logging.warn(
+            'request.slow',
+            'Slow inventory request',
+            { action = action, playerId = src, elapsedMs = elapsed }
+        )
     end
     return called, ok, result, extra
 end
 
 Kora.callback.register('kora_inventory:server:transfer', function(src, request)
-    if not withinRequestRate(src) then return false, 'too many requests' end
+    if not withinRequestRate(src) then
+        return false, 'too many requests'
+    end
     local called, ok, result, extra = timedRequest('transfer', src, replyingTransfer, request)
     if not called then
         error(ok, 0)
@@ -5186,7 +5562,9 @@ Kora.callback.register('kora_inventory:server:transfer', function(src, request)
     return ok, result, extra
 end, { rateLimit = false })
 Kora.callback.register('kora_inventory:server:intent', function(src, request)
-    if not withinRequestRate(src) then return false, 'too many requests' end
+    if not withinRequestRate(src) then
+        return false, 'too many requests'
+    end
     local called, ok, result, extra = timedRequest('intent', src, handleIntent, request)
     if not called then
         error(ok, 0)
@@ -5253,7 +5631,11 @@ AddEventHandler('kora_inventory:server:persistenceReady', function()
     local restored, rejected = persistence.restoreAll()
     if not restored then
         persistenceRestoreError = tostring(rejected or 'secondary inventory restore failed')
-        Kora.logging.error('persistence.restore_failed', 'Secondary inventory restore failed', { error = persistenceRestoreError })
+        Kora.logging.error(
+            'persistence.restore_failed',
+            'Secondary inventory restore failed',
+            { error = persistenceRestoreError }
+        )
         return
     end
     for _, inv in ipairs(restored) do
@@ -5266,7 +5648,9 @@ AddEventHandler('kora_inventory:server:persistenceReady', function()
                 if current.accessRequired and not current.access then
                     -- Keep a required callback unless re-registration removed it.
                     inv.accessRequired = true
-                    if persistence.markDirty then persistence.markDirty(inv) end
+                    if persistence.markDirty then
+                        persistence.markDirty(inv)
+                    end
                 end
             else
                 inv._suppliedOptions = current._suppliedOptions
@@ -5289,7 +5673,11 @@ AddEventHandler('kora_inventory:server:persistenceReady', function()
         inventories[inv.key] = inv
     end
     for _, bad in ipairs(rejected or {}) do
-        Kora.logging.warn('persistence.malformed_ignored', 'Ignored malformed persisted inventory', { inventoryType = bad.type, inventoryId = bad.id, reason = bad.reason })
+        Kora.logging.warn(
+            'persistence.malformed_ignored',
+            'Ignored malformed persisted inventory',
+            { inventoryType = bad.type, inventoryId = bad.id, reason = bad.reason }
+        )
         TriggerEvent('kora_inventory:server:persistenceRejected', inventory.copy(bad))
     end
     persistenceHydrated, persistenceRestoreError = true, nil

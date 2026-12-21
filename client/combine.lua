@@ -1,5 +1,4 @@
 -- Client half of server/combine.lua (drag one item onto another).
---
 -- Two jobs, neither of which decides anything:
 --   * run the kora_lib progress bar the server asks for and report whether it
 --     finished. The server enforces a minimum elapsed time and re-reads both

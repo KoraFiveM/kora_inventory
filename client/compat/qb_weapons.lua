@@ -1,5 +1,4 @@
 -- Client compatibility for the retired qb-weapons resource.
---
 -- These names are registered because older resources commonly TriggerEvent
 -- them.  They never consume a client-provided weapon table locally: the table
 -- is reduced to a slot and kora_inventory's server re-resolves the real item.

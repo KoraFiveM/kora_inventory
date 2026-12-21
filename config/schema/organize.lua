@@ -1,5 +1,7 @@
 -- /config editor schema for the Sort / Stack-all buttons (Config.kora_inventory.organize).
-if not (Kora and Kora.config and Kora.config.adopt) then return end
+if not (Kora and Kora.config and Kora.config.adopt) then
+    return
+end
 local cfg = Config.kora_inventory
 local organize = cfg.organize or {}
 cfg.organize = organize
@@ -34,13 +36,16 @@ organize.cooldownMs = Kora.config.integer(organize.cooldownMs, {
     live = true,
     advanced = true,
 })
-organize.sortOrder = Kora.config.list(organize.sortOrder,
-    Kora.config.enum('other', { options = { 'weapon', 'ammo', 'useable', 'other' } }), {
+organize.sortOrder = Kora.config.list(
+    organize.sortOrder,
+    Kora.config.enum('other', { options = { 'weapon', 'ammo', 'useable', 'other' } }),
+    {
         label = 'Sort category order',
         description = 'Order in which Sort groups items: weapon, ammo, useable (items with a use action) and other. A category left out of the list sorts last. Applies on the next Sort.',
         scope = 'server',
         live = true,
-    })
+    }
+)
 organize.panelSearch = Kora.config.boolean(organize.panelSearch, {
     label = 'Search box on every panel',
     description = 'Shows a small search box in each panel header that dims the slots that do not match in that panel only. Applies the next time the inventory opens.',

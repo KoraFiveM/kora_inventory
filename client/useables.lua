@@ -1,5 +1,4 @@
 -- Client half of server/useables.lua (parachute pack).
---
 -- The weapon equip/holster toggle used to live here too. It moved to
 -- client/weaponcarry.lua, which owns the whole draw: the timing, the
 -- animation, and the carried prop that has to come off the player's back as
@@ -17,7 +16,9 @@ local function wearParachutePack(ped)
         return nil
     end
     local model = GetEntityModel(ped)
-    local sex = (model == joaat('mp_m_freemode_01') and 'male') or (model == joaat('mp_f_freemode_01') and 'female') or nil
+    local sex = (model == joaat('mp_m_freemode_01') and 'male')
+        or (model == joaat('mp_f_freemode_01') and 'female')
+        or nil
     local look = sex and bag[sex]
     if type(look) ~= 'table' or tonumber(look.drawable) == nil then
         return nil
@@ -35,7 +36,9 @@ end
 -- Local mirror of the cached ped so the wait loop below reads an upvalue instead
 -- of making an export call every iteration.
 local currentPed = Kora.cache.ped()
-Kora.cache.onChange('ped', function(ped) currentPed = ped end)
+Kora.cache.onChange('ped', function(ped)
+    currentPed = ped
+end)
 
 -- Restores the previous bag once the parachute is deployed or gone. Nothing is
 -- touched if the player changed their bag meanwhile (e.g. via the clothing menu).
@@ -49,7 +52,8 @@ local function restoreBagWhenDone(ped, chute, previous, worn)
             end
             Wait(500)
         end
-        if DoesEntityExist(ped)
+        if
+            DoesEntityExist(ped)
             and GetPedDrawableVariation(ped, BAG_COMPONENT) == worn.drawable
             and GetPedTextureVariation(ped, BAG_COMPONENT) == worn.texture
         then

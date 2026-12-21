@@ -1,5 +1,4 @@
 -- Server-only crafting and weapon-state foundation.
---
 -- There is intentionally no net event in this module. A gameplay resource may
 -- call these exports after it has performed its own server-side station / job
 -- checks, but a browser or client must never submit a recipe result, item
@@ -310,12 +309,7 @@ end
 ---purchases, grants, compat adapters) reaches it through prepareMetadata.
 function weapons.generateSerial(name)
     local body = tostring(name):upper():gsub('[^A-Z0-9]', '')
-    return ('%s-%s-%d-%06d'):format(
-        weapons.serialPrefix(),
-        body:sub(1, 16),
-        os.time(),
-        math.random(0, 999999)
-    )
+    return ('%s-%s-%d-%06d'):format(weapons.serialPrefix(), body:sub(1, 16), os.time(), math.random(0, 999999))
 end
 
 ---Stored durability is rounded to 2 decimals so repeated float subtraction
@@ -453,7 +447,9 @@ local function insertOutput(items, slots, output, preserveMetadata)
             -- Unique weapons must never receive a duplicated serial.
             if weapons.isWeapon(individual.name) then
                 local info = preserveMetadata and copy(metadata) or {}
-                if preserveMetadata and output.amount > 1 then info.serial = nil end
+                if preserveMetadata and output.amount > 1 then
+                    info.serial = nil
+                end
                 individual.info = assert(weapons.prepareMetadata(individual.name, info))
                 individual.metadata = copy(individual.info)
             end
@@ -537,27 +533,44 @@ end
 ---query does not reserve capacity or replace the owning resource's operations.
 function crafting.canCraftItems(src, ingredients, outputs)
     src = tonumber(src)
-    if not src then return false, 'source is required' end
+    if not src then
+        return false, 'source is required'
+    end
     local needed, ingredientErr = normaliseIngredients(ingredients, true)
-    if not needed then return false, ingredientErr end
+    if not needed then
+        return false, ingredientErr
+    end
     local produced, outputErr = normaliseOutputs({ outputs = outputs })
-    if not produced then return false, outputErr end
-    for _, ingredient in ipairs(needed) do ingredient.metadata = {} end
+    if not produced then
+        return false, outputErr
+    end
+    for _, ingredient in ipairs(needed) do
+        ingredient.metadata = {}
+    end
 
     return internal.lock({ internal.playerKey(src) }, function()
         local cash = type(Config.kora_inventory.cash) == 'table' and Config.kora_inventory.cash or nil
         local cashItem = cash and type(cash.item) == 'string' and cash.item:lower()
         local cashAccount = cash and type(cash.account) == 'string' and cash.account:lower()
-        if cash and cash.asItem == true and cashItem and cashAccount and exports.kora_core:isPhysicalCash(cashAccount) then
+        if
+            cash
+            and cash.asItem == true
+            and cashItem
+            and cashAccount
+            and exports.kora_core:isPhysicalCash(cashAccount)
+        then
             local netOutputs = {}
             for _, output in ipairs(produced) do
                 if output.name == cashItem then
                     -- Cash item grants ignore item metadata and award the net
                     -- amount through addMoney, once per configured output.
                     output.metadata = {}
-                    output.amount = output.amount - exports.kora_core:getTransactionTax(output.amount, cashAccount, 'add')
+                    output.amount = output.amount
+                        - exports.kora_core:getTransactionTax(output.amount, cashAccount, 'add')
                 end
-                if output.amount > 0 then netOutputs[#netOutputs + 1] = output end
+                if output.amount > 0 then
+                    netOutputs[#netOutputs + 1] = output
+                end
             end
             produced = netOutputs
         end
@@ -677,7 +690,15 @@ function crafting.craft(src, recipeId, context, amount)
         end
         if internal.auditAdd then
             for _, output in ipairs(scaledOutputs) do
-                internal.auditAdd('craft', src, inventoryKey, itemName(output.name or output.item), output.amount, recipe.id, owner())
+                internal.auditAdd(
+                    'craft',
+                    src,
+                    inventoryKey,
+                    itemName(output.name or output.item),
+                    output.amount,
+                    recipe.id,
+                    owner()
+                )
             end
         end
         local result = #scaledOutputs == 1 and scaledOutputs[1] or scaledOutputs
@@ -855,8 +876,10 @@ local function fireWeaponRound(src, slot, wear)
         fired.weapon = item.name
         fired.weaponSerial = info.serial
         if wear and wear > 0 then
-            local durability = tonumber(info.durability) or tonumber(info.quality)
-                or tonumber(weaponConfig.defaultDurability) or 100
+            local durability = tonumber(info.durability)
+                or tonumber(info.quality)
+                or tonumber(weaponConfig.defaultDurability)
+                or 100
             info.durability = roundDurability(Kora.util.clamp(durability, 0, 100) - wear)
         end
         return true

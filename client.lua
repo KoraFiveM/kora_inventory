@@ -34,7 +34,9 @@ end
 local busyWatching = false
 
 local function watchBusy()
-    if busyWatching then return end
+    if busyWatching then
+        return
+    end
     busyWatching = true
     CreateThread(function()
         while session do
@@ -367,7 +369,15 @@ local function submitIntent(intent)
     end
     -- 'trade' (offer/ready/confirm/cancel inside an open trade) rides the same
     -- validated intent transport; server/trade.lua checks the lease and state.
-    if action == 'use' or action == 'drop' or action == 'buy' or action == 'sync' or action == 'organize' or action == 'combine' or action == 'trade' then
+    if
+        action == 'use'
+        or action == 'drop'
+        or action == 'buy'
+        or action == 'sync'
+        or action == 'organize'
+        or action == 'combine'
+        or action == 'trade'
+    then
         local slot = action == 'use' and math.floor(tonumber(payload.slot) or 0)
         local item = slot and session.primary.items and session.primary.items[slot]
         local clearedBusy = item and item.preventClose ~= true
@@ -593,8 +603,12 @@ do
     local blockBag = uiBlockBagName()
     if blockBag then
         Kora.state.onChange(blockBag, nil, function(context)
-            if context.value ~= true or not session then return end
-            if context.bagName ~= ('player:%d'):format(GetPlayerServerId(PlayerId())) then return end
+            if context.value ~= true or not session then
+                return
+            end
+            if context.bagName ~= ('player:%d'):format(GetPlayerServerId(PlayerId())) then
+                return
+            end
             closeInventory()
         end)
     end

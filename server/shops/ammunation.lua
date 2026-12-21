@@ -1,10 +1,8 @@
 -- Server-authoritative Ammu-Nation registration.
---
 -- This file has no network event. The generic kora_inventory open transport may
 -- receive a client request for `shop:ammunation`, but RegisterShop's access
 -- callback below re-resolves the player's ped, routing bucket and position on
 -- the server before every open and every session revalidation.
---
 -- The "must be standing at one of these counters" policy itself lives in
 -- server/shops/location_policy.lua, shared with liquorstore.lua and
 -- convenience.lua.
@@ -42,7 +40,11 @@ local shopKey = exports.kora_inventory:RegisterShop(shop.id, {
 -- only ever raises a level, never lowers one, and it goes through the same
 -- locked shop-stock funnel as any other restock integration.
 local function report(message, ...)
-    Kora.logging.warn('shops.ammunation_restock_skipped', 'Ammu-Nation restock row skipped', { detail = message:format(...) })
+    Kora.logging.warn(
+        'shops.ammunation_restock_skipped',
+        'Ammu-Nation restock row skipped',
+        { detail = message:format(...) }
+    )
 end
 
 local mismatchReported = {}
@@ -56,18 +58,26 @@ local function restock()
         local slot = math.floor(tonumber(row.slot) or index)
         local stocked = current[slot]
         if not stocked then
-            changes[#changes + 1] = { slot = slot, name = row.name, entry = { name = row.name, amount = row.amount, price = row.price } }
+            changes[#changes + 1] =
+                { slot = slot, name = row.name, entry = { name = row.name, amount = row.amount, price = row.price } }
         elseif stocked.name ~= row.name then
             -- Persisted stock keeps its slots, so a reordered config leaves a
             -- different item here. Say so once instead of skipping silently.
             local seen = slot .. ':' .. tostring(stocked.name) .. ':' .. row.name
             if not mismatchReported[seen] then
                 mismatchReported[seen] = true
-                report('slot %d holds %s, not the configured %s; that row is not restocked', slot, tostring(stocked.name), row.name)
+                report(
+                    'slot %d holds %s, not the configured %s; that row is not restocked',
+                    slot,
+                    tostring(stocked.name),
+                    row.name
+                )
             end
         elseif stocked.amount < row.amount then
             local entry = {}
-            for field, value in pairs(stocked) do entry[field] = value end
+            for field, value in pairs(stocked) do
+                entry[field] = value
+            end
             entry.amount = row.amount
             changes[#changes + 1] = { slot = slot, name = row.name, entry = entry }
         end
@@ -76,8 +86,12 @@ local function restock()
         return true
     end
     local shelf = {}
-    for slot, item in pairs(current) do shelf[slot] = item end
-    for _, change in ipairs(changes) do shelf[change.slot] = change.entry end
+    for slot, item in pairs(current) do
+        shelf[slot] = item
+    end
+    for _, change in ipairs(changes) do
+        shelf[change.slot] = change.entry
+    end
     local ok, reason = exports.kora_inventory:SetShopItems(shop.id, shelf)
     if ok then
         return true
@@ -93,7 +107,13 @@ local function restock()
         if not rowOk then
             current[change.slot] = previous
             failed = failed + 1
-            report('slot %d (%s x%d) not restocked: %s', change.slot, change.name, change.entry.amount, tostring(rowReason))
+            report(
+                'slot %d (%s x%d) not restocked: %s',
+                change.slot,
+                change.name,
+                change.entry.amount,
+                tostring(rowReason)
+            )
         end
     end
     if failed > 0 then
@@ -105,7 +125,11 @@ end
 local function runRestock()
     local ok, restocked, reason = pcall(restock)
     if not ok or restocked == false then
-        Kora.logging.warn('shops.ammunation_restock_failed', 'Ammu-Nation restock failed', { error = tostring(ok and reason or restocked) })
+        Kora.logging.warn(
+            'shops.ammunation_restock_failed',
+            'Ammu-Nation restock failed',
+            { error = tostring(ok and reason or restocked) }
+        )
     end
 end
 

@@ -1,9 +1,9 @@
 return {
     inventory = {
         title = 'Inventory',
-        blocked_downed = 'You can\'t do that while downed.',
-        blocked_cuffed = 'You can\'t do that while restrained.',
-        blocked_busy = 'You can\'t do that while using an item.',
+        blocked_downed = "You can't do that while downed.",
+        blocked_cuffed = "You can't do that while restrained.",
+        blocked_busy = "You can't do that while using an item.",
         gave_item = 'You gave %{amount}x %{item}.',
         received_item = 'You received %{amount}x %{item}.',
         purchased_item = 'You bought %{amount}x %{item} for $%{price} (%{account}).',

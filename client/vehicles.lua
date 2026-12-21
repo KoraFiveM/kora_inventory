@@ -1,10 +1,8 @@
 -- Vehicle storage entry point for the inventory key.
---
 -- This file only decides WHICH vehicle storage the player is asking for and
 -- forwards that intent (a network id) through client.lua's validated transport.
 -- The server resolves the plate, class, capacity, lock state and distance
 -- itself before it creates or opens anything (see server/vehicles.lua).
---
 -- Seated in a vehicle -> glovebox. On foot at the boot of a vehicle -> trunk,
 -- where the boot is the front for the rear/mid-engine models listed in
 -- Config.kora_inventory.vehicles.frontBootModels. client/compat.lua calls tryOpen()
@@ -35,7 +33,7 @@ local CONTROL_WAIT_MS = 500
 local BONNET_DOOR, BOOT_DOOR = 4, 5
 
 local pendingTrunk -- { vehicle, at } set by request(), consumed by the session event
-local activeAnim   -- the trunk animation currently owned by this file
+local activeAnim -- the trunk animation currently owned by this file
 
 local function settings()
     return (Config.kora_inventory and Config.kora_inventory.vehicles) or {}
@@ -103,13 +101,18 @@ function vehicleStorage.findBootVehicle(coords, cfg)
     for _, vehicle in ipairs(GetGamePool('CVehicle')) do
         local origin = GetEntityCoords(vehicle)
         local dx, dy = origin.x - coords.x, origin.y - coords.y
-        if dx * dx + dy * dy <= SEARCH_RADIUS * SEARCH_RADIUS
-            and not listHas(cfg.bootSkipClasses, GetVehicleClass(vehicle)) then
+        if
+            dx * dx + dy * dy <= SEARCH_RADIUS * SEARCH_RADIUS
+            and not listHas(cfg.bootSkipClasses, GetVehicleClass(vehicle))
+        then
             local boot = vehicleStorage.bootPosition(vehicle, cfg)
             local bx, by = boot.x - coords.x, boot.y - coords.y
             local distance = math.sqrt(bx * bx + by * by)
-            if distance <= reach and math.abs(boot.z - coords.z) <= 2.5
-                and (not bestDistance or distance < bestDistance) then
+            if
+                distance <= reach
+                and math.abs(boot.z - coords.z) <= 2.5
+                and (not bestDistance or distance < bestDistance)
+            then
                 best, bestDistance = vehicle, distance
             end
         end
@@ -207,10 +210,12 @@ local function startTrunkAnimation(vehicle, cfg)
             local at = GetEntityCoords(PlayerPedId())
             local now = vehicleStorage.bootPosition(vehicle, vcfg)
             local dx, dy = now.x - at.x, now.y - at.y
-            if not (api and api.getCurrentSession())
+            if
+                not (api and api.getCurrentSession())
                 or IsEntityDead(PlayerPedId())
                 or not DoesEntityExist(vehicle)
-                or dx * dx + dy * dy > limit * limit then
+                or dx * dx + dy * dy > limit * limit
+            then
                 stopTrunkAnimation()
             end
         end
@@ -222,8 +227,16 @@ AddEventHandler('kora_inventory:ui:sessionOpened', function(payload)
     pendingTrunk = nil
     local cfg = animSettings()
     local key = type(payload) == 'table' and type(payload.secondary) == 'table' and payload.secondary.key
-    if not (cfg and pending and type(key) == 'string' and key:sub(1, 6) == 'trunk:'
-        and GetGameTimer() - pending.at <= PENDING_TRUNK_MS and DoesEntityExist(pending.vehicle)) then
+    if
+        not (
+            cfg
+            and pending
+            and type(key) == 'string'
+            and key:sub(1, 6) == 'trunk:'
+            and GetGameTimer() - pending.at <= PENDING_TRUNK_MS
+            and DoesEntityExist(pending.vehicle)
+        )
+    then
         return
     end
     startTrunkAnimation(pending.vehicle, cfg)
@@ -264,8 +277,15 @@ end
 function vehicleStorage.openTrunk(vehicle)
     local cfg = settings()
     local api = KoraInventory.clientApi
-    if cfg.enabled == false or cfg.trunkEnabled == false or not api or api.getCurrentSession()
-        or LocalPlayer.state.inv_busy or not vehicle or not DoesEntityExist(vehicle) then
+    if
+        cfg.enabled == false
+        or cfg.trunkEnabled == false
+        or not api
+        or api.getCurrentSession()
+        or LocalPlayer.state.inv_busy
+        or not vehicle
+        or not DoesEntityExist(vehicle)
+    then
         return false
     end
     if GetGameTimer() - lastRequest < REQUEST_COOLDOWN_MS then

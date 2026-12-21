@@ -7,7 +7,6 @@
 -- with no special first-N meaning), this picks the same interpretation real
 -- qb-inventory/ox_inventory hotbars use: the first N general inventory slots
 -- double as the hotbar, rather than inventing a new reserved slot range.
---
 -- The range comes from config rather than a constant here because a second
 -- feature reads the same "is it in the hotbar" question: weaponCarry's
 -- 'hotbar' visibility mode shows exactly these slots on a player's body and
@@ -75,7 +74,11 @@ for slot = 1, HOTBAR_SLOTS do
     local command = ('kora_inventory:hotbar%d'):format(slot)
     Kora.keybind.add({
         name = command,
-        description = KoraInventory.text('inventory.keybind_hotbar', ('Use hotbar item %d'):format(slot), { slot = slot }),
+        description = KoraInventory.text(
+            'inventory.keybind_hotbar',
+            ('Use hotbar item %d'):format(slot),
+            { slot = slot }
+        ),
         defaultMapper = 'keyboard',
         defaultKey = tostring(slot),
         onPressed = function()
@@ -106,17 +109,21 @@ Kora.keybind.add({
             -- Player data carries no artwork URL; the grid gets it from the shared
             -- item definition, so read the same definition here or items with no
             -- bundled file (bread) would show only the placeholder.
-            local def = type(item) == 'table' and type(item.name) == 'string'
-                and exports.kora_core:getShared('items', item.name:lower()) or nil
+            local def = type(item) == 'table'
+                    and type(item.name) == 'string'
+                    and exports.kora_core:getShared('items', item.name:lower())
+                or nil
             def = type(def) == 'table' and def or {}
-            slots[slot] = type(item) == 'table' and {
-                slot = slot,
-                name = item.name,
-                label = item.label,
-                amount = item.amount or item.count or 1,
-                image = item.image or def.image,
-                imageUrl = item.imageUrl or def.imageUrl,
-            } or { slot = slot }
+            slots[slot] = type(item) == 'table'
+                    and {
+                        slot = slot,
+                        name = item.name,
+                        label = item.label,
+                        amount = item.amount or item.count or 1,
+                        image = item.image or def.image,
+                        imageUrl = item.imageUrl or def.imageUrl,
+                    }
+                or { slot = slot }
         end
 
         TriggerEvent('kora_inventory:ui:hotbarShow', { slots = slots, seconds = seconds })

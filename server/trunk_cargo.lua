@@ -17,14 +17,23 @@ local function settings()
 end
 
 local function sameVehicle(a, b)
-    return a and b and a.entity == b.entity and a.netId == b.netId
-        and a.plate == b.plate and a.model == b.model and a.bucket == b.bucket
+    return a
+        and b
+        and a.entity == b.entity
+        and a.netId == b.netId
+        and a.plate == b.plate
+        and a.model == b.model
+        and a.bucket == b.bucket
 end
 
 local function identity(entity)
-    if not integer(entity, 1) or not DoesEntityExist(entity) or GetEntityType(entity) ~= 2 then return end
+    if not integer(entity, 1) or not DoesEntityExist(entity) or GetEntityType(entity) ~= 2 then
+        return
+    end
     local netId = NetworkGetNetworkIdFromEntity(entity)
-    if not integer(netId, 1) or NetworkGetEntityFromNetworkId(netId) ~= entity then return end
+    if not integer(netId, 1) or NetworkGetEntityFromNetworkId(netId) ~= entity then
+        return
+    end
     local plate = vehicles.normalisePlate(GetVehicleNumberPlateText(entity))
     local model, bucket = GetEntityModel(entity), GetEntityRoutingBucket(entity)
     if not plate or not integer(model, -2147483648) or model == 0 or model > 4294967295 or not integer(bucket, 0) then
@@ -35,7 +44,9 @@ end
 
 local function setState(entity, value)
     local ok, written = pcall(function()
-        if not DoesEntityExist(entity) or GetEntityType(entity) ~= 2 then return false end
+        if not DoesEntityExist(entity) or GetEntityType(entity) ~= 2 then
+            return false
+        end
         Entity(entity).state:set(stateKey, value, true)
         return true
     end)
@@ -44,38 +55,58 @@ end
 
 local function clear(key)
     local current = published[key]
-    if not current then return end
+    if not current then
+        return
+    end
     setState(current.vehicle.entity, false)
     published[key] = nil
 end
 
 local function clearAll()
-    for key in pairs(published) do clear(key) end
+    for key in pairs(published) do
+        clear(key)
+    end
     bindings = {}
 end
 
 -- A validated open may select one specific vehicle when plates collide.
 function cargo.bind(descriptor)
     local cfg = settings()
-    if stopped or type(cfg) ~= 'table' or cfg.enabled ~= true or descriptor.type ~= 'trunk' then return end
+    if stopped or type(cfg) ~= 'table' or cfg.enabled ~= true or descriptor.type ~= 'trunk' then
+        return
+    end
     local opened = descriptor.vehicle
     local vehicle = identity(opened.entity)
-    if not vehicle or vehicle.netId ~= opened.netId or vehicle.plate ~= descriptor.id then return end
+    if not vehicle or vehicle.netId ~= opened.netId or vehicle.plate ~= descriptor.id then
+        return
+    end
     local key = 'trunk:' .. vehicle.plate
-    if descriptor.key ~= key then return end
-    if published[key] and not sameVehicle(published[key].vehicle, vehicle) then clear(key) end
+    if descriptor.key ~= key then
+        return
+    end
+    if published[key] and not sameVehicle(published[key].vehicle, vehicle) then
+        clear(key)
+    end
     bindings[key] = vehicle
 end
 
 local function candidate(entity)
     local vehicle = identity(entity)
-    if not vehicle then return end
+    if not vehicle then
+        return
+    end
     local key = 'trunk:' .. vehicle.plate
     local inv = internal.getInventory(key)
-    if not inv or inv.type ~= 'trunk' or inv.id ~= vehicle.plate then return end
+    if not inv or inv.type ~= 'trunk' or inv.id ~= vehicle.plate then
+        return
+    end
     local class = vehicles.modelClass(vehicle.model)
-    if class == nil and Config.kora_inventory.vehicles.unknownClassFallback == false then return end
-    if not vehicles.capacity('trunk', class) then return end
+    if class == nil and Config.kora_inventory.vehicles.unknownClassFallback == false then
+        return
+    end
+    if not vehicles.capacity('trunk', class) then
+        return
+    end
     return key, vehicle
 end
 
@@ -107,20 +138,37 @@ local function collectTargets()
     end
     for key, group in pairs(candidates) do
         local entity, vehicle = next(group)
-        if not next(group, entity) then targets[key] = vehicle end
+        if not next(group, entity) then
+            targets[key] = vehicle
+        end
     end
     return targets
 end
 
 local function snapshot(inv, vehicle, maximum, visible)
-    if not inv or inv.type ~= 'trunk' or inv.id ~= vehicle.plate or inv.blocked
-        or (inv.bucket ~= nil and inv.bucket ~= vehicle.bucket) or type(inv.items) ~= 'table'
-        or not integer(inv.slots, 1) or not integer(inv.revision, 0) then return end
+    if
+        not inv
+        or inv.type ~= 'trunk'
+        or inv.id ~= vehicle.plate
+        or inv.blocked
+        or (inv.bucket ~= nil and inv.bucket ~= vehicle.bucket)
+        or type(inv.items) ~= 'table'
+        or not integer(inv.slots, 1)
+        or not integer(inv.revision, 0)
+    then
+        return
+    end
 
     local slots = {}
     for slot, item in pairs(inv.items) do
-        if integer(slot, 1) and slot <= inv.slots and type(item) == 'table' and integer(item.amount, 1)
-            and type(item.name) == 'string' and item.name == item.name:lower() then
+        if
+            integer(slot, 1)
+            and slot <= inv.slots
+            and type(item) == 'table'
+            and integer(item.amount, 1)
+            and type(item.name) == 'string'
+            and item.name == item.name:lower()
+        then
             slots[#slots + 1] = slot
         end
     end
@@ -135,18 +183,30 @@ local function snapshot(inv, vehicle, maximum, visible)
         end
         if visible[name] then
             items[#items + 1] = { slot = slot, name = name }
-            if #items == maximum then break end
+            if #items == maximum then
+                break
+            end
         end
     end
-    if #items == 0 then return end
-    return { plate = vehicle.plate, model = vehicle.model, bucket = vehicle.bucket, revision = inv.revision, items = items }
+    if #items == 0 then
+        return
+    end
+    return {
+        plate = vehicle.plate,
+        model = vehicle.model,
+        bucket = vehicle.bucket,
+        revision = inv.revision,
+        items = items,
+    }
 end
 
 local function reconcile(key, vehicle, maximum, visible)
     local ok, packet = internal.lock({ key }, function()
         return true, snapshot(internal.getInventory(key), vehicle, maximum, visible)
     end)
-    if not ok or stopped then return end
+    if not ok or stopped then
+        return
+    end
     if not packet or not sameVehicle(vehicle, identity(vehicle.entity)) then
         clear(key)
         return
@@ -169,7 +229,9 @@ local function poll()
     local maximum = integer(cfg.maxProps, 1) and math.min(cfg.maxProps, 24) or 24
     local targets, visible = collectTargets(), {}
     for key, current in pairs(published) do
-        if not sameVehicle(current.vehicle, targets[key]) then clear(key) end
+        if not sameVehicle(current.vehicle, targets[key]) then
+            clear(key)
+        end
     end
     for key, vehicle in pairs(targets) do
         pcall(reconcile, key, vehicle, maximum, visible)

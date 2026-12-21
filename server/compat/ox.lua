@@ -1,10 +1,8 @@
 -- ox_inventory server-export compatibility adapter.
---
 -- This file deliberately does not register any exports or provide an
 -- `ox_inventory` identity. It builds a table which server/compat/providers.lua
 -- publishes under the `ox_inventory` identity. Keeping this adapter as a table
 -- also makes it safe to load alongside native kora_inventory callers.
---
 -- Trusted seam used (provided by server.lua):
 --   KoraInventory.internal.resolveInventory(reference, preferredType)
 --   KoraInventory.internal.{lock,setInventoryItems,canAdd,addTo,removeFrom}
@@ -13,7 +11,6 @@
 --   KoraInventory.internal.{createSecondary,removeSecondary,rekeySecondary,open}
 -- Never call any of these from a client event. In particular, setInventoryItems
 -- preserves kora_core as the only writer of player PlayerData.items.
---
 -- Signatures and return shapes are pinned against ox_inventory commit
 -- ce8ad4c624cacebf0b2434a3aa27b363fb4c4b06 (see .workspace/test/contracts/upstream.lua).
 -- Everything below that deliberately differs from that commit says so, and why,
@@ -163,7 +160,6 @@ end
 -- Returns nil (not an empty list) when the inventory or the item name does not
 -- resolve, mirroring upstream's `if not inventory or not item then return end`.
 -- Callers distinguish "no such item" from "none held".
---
 -- MISSING vs upstream: ox_inventory calls Items.UpdateDurability while walking
 -- slots, which deletes an expired consumable in the read path. kora_inventory has
 -- no durability decay yet, so a fully-degraded item is still reported here.
@@ -864,11 +860,12 @@ function ox.CanSwapItem(reference, firstItem, firstCount, testItem, testCount)
         end
     end
     local weightWithoutFirst = core.totalWeight(inv.items) - removedWeight
-    local weightWithTest = weightWithoutFirst + core.itemWeight({
-        weight = testDef.weight,
-        amount = testCount,
-        info = type(testItem) == 'table' and (testItem.info or testItem.metadata) or nil,
-    })
+    local weightWithTest = weightWithoutFirst
+        + core.itemWeight({
+            weight = testDef.weight,
+            amount = testCount,
+            info = type(testItem) == 'table' and (testItem.info or testItem.metadata) or nil,
+        })
     return weightWithTest <= inv.maxWeight
 end
 
@@ -982,7 +979,14 @@ function ox.CreateDropFromPlayer(playerId)
         if not coords then
             return false
         end
-        local drop = createDrop('Drop', copy(current.items), coords, current.slots, current.maxWeight, GetPlayerRoutingBucket(playerId))
+        local drop = createDrop(
+            'Drop',
+            copy(current.items),
+            coords,
+            current.slots,
+            current.maxWeight,
+            GetPlayerRoutingBucket(playerId)
+        )
         if not drop then
             return false
         end
@@ -1107,7 +1111,11 @@ function ox.ConfiscateInventory(source)
         -- back that record and ignores `items`, so clearing now would destroy
         -- the player's current items. Leave both untouched.
         if existed then
-            Kora.logging.warn('ox.confiscation_refused', 'ConfiscateInventory refused: a confiscation is already held', { playerId = source })
+            Kora.logging.warn(
+                'ox.confiscation_refused',
+                'ConfiscateInventory refused: a confiscation is already held',
+                { playerId = source }
+            )
             return
         end
         local cleared = core.setInventoryItems(currentKey, {})
@@ -1173,11 +1181,12 @@ function ox.ConvertInventory(inv)
     local weight = 0
     for _, converted in pairs(items) do
         local _, definition = canonicalName(converted)
-        weight = weight + core.itemWeight({
-            weight = definition and definition.weight,
-            amount = countOf(converted),
-            info = converted.info or converted.metadata,
-        })
+        weight = weight
+            + core.itemWeight({
+                weight = definition and definition.weight,
+                amount = countOf(converted),
+                info = converted.info or converted.metadata,
+            })
     end
     return {
         id = inv.id,

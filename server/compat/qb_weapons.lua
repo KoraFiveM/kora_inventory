@@ -1,5 +1,4 @@
 -- qb-weapons compatibility transport.
---
 -- kora_inventory provides qb-weapons so a resource which merely depends on the
 -- retired resource still starts.  These are intentionally adapters, not a
 -- second weapon controller: every live weapon is still kora_inventory's item,

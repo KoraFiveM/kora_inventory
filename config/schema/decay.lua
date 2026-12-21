@@ -1,5 +1,7 @@
 -- /config editor schema for item decay / expiry (Config.kora_inventory.decay).
-if not (Kora and Kora.config and Kora.config.adopt) then return end
+if not (Kora and Kora.config and Kora.config.adopt) then
+    return
+end
 local cfg = Config.kora_inventory.decay
 
 cfg.enabled = Kora.config.boolean(cfg.enabled, {
@@ -29,7 +31,7 @@ cfg.showOnSlot = Kora.config.boolean(cfg.showOnSlot, {
 })
 cfg.warnBelow = Kora.config.number(cfg.warnBelow, {
     label = 'Warn when this much life is left',
-    description = 'Fraction of an item\'s life left (0.25 = 25%) below which its freshness bar turns amber. Below 10% it is always red. Applies the next time a player opens their inventory.',
+    description = "Fraction of an item's life left (0.25 = 25%) below which its freshness bar turns amber. Below 10% it is always red. Applies the next time a player opens their inventory.",
     min = 0.0,
     max = 1.0,
     step = 0.05,
@@ -65,29 +67,35 @@ for _, entry in ipairs({
 }) do
     pause[entry[1]] = Kora.config.boolean(pause[entry[1]], {
         label = 'Pause decay in: ' .. entry[2],
-        description = ('When on, time does not count while an item sits in %s (like a fridge), and the time spent there is not counted when it comes out. Player inventories always count. Applies the next time the inventory is viewed.'):format(entry[3]),
+        description = ('When on, time does not count while an item sits in %s (like a fridge), and the time spent there is not counted when it comes out. Player inventories always count. Applies the next time the inventory is viewed.'):format(
+            entry[3]
+        ),
         scope = 'server',
         live = true,
         advanced = true,
     })
 end
 
-cfg.items = Kora.config.map(cfg.items, Kora.config.object({
-    lifetime = Kora.config.integer(172800, {
-        label = 'Lifetime (seconds)',
-        description = 'Real-time seconds until a new item of this kind is fully decayed (86400 = one day).',
-        min = 60,
-        max = 31536000,
-        step = 60,
+cfg.items = Kora.config.map(
+    cfg.items,
+    Kora.config.object({
+        lifetime = Kora.config.integer(172800, {
+            label = 'Lifetime (seconds)',
+            description = 'Real-time seconds until a new item of this kind is fully decayed (86400 = one day).',
+            min = 60,
+            max = 31536000,
+            step = 60,
+        }),
+        into = Kora.config.optional(nil, Kora.config.string('', { minLength = 1 }), {
+            label = 'Becomes item',
+            description = 'Item name the spoiled item turns into, keeping its amount (for example garbage). Leave unset to remove it.',
+        }),
     }),
-    into = Kora.config.optional(nil, Kora.config.string('', { minLength = 1 }), {
-        label = 'Becomes item',
-        description = 'Item name the spoiled item turns into, keeping its amount (for example garbage). Leave unset to remove it.',
-    }),
-}), {
-    label = 'Decaying items',
-    description = 'Which items spoil, by exact item name: the lifetime in seconds and the item they turn into. An entry here wins over a decay field on the kora_core item definition. Applies to items created from now on; items already stamped keep the lifetime they were created with.',
-    scope = 'server',
-    live = true,
-    advanced = true,
-})
+    {
+        label = 'Decaying items',
+        description = 'Which items spoil, by exact item name: the lifetime in seconds and the item they turn into. An entry here wins over a decay field on the kora_core item definition. Applies to items created from now on; items already stamped keep the lifetime they were created with.',
+        scope = 'server',
+        live = true,
+        advanced = true,
+    }
+)

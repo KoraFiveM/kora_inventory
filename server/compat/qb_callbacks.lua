@@ -1,10 +1,8 @@
 -- qb-inventory server-realm callback bridge.
---
 -- Four of upstream's NUI actions (drop discovery, dropping, buying and giving)
 -- travel over QBCore callbacks rather than net events, so registering the event
 -- names in qb_events.lua is not enough on its own: an unmodified qb-inventory
 -- client hangs on the callback until something answers it.
---
 -- REGISTRATION. kora_core's compat exposes
 -- `QBCore.Functions.CreateCallback(name, fn)` as a one-line wrapper over
 -- `Kora.callback.register(name, fn)` which forwards the handler's RETURN VALUES.
@@ -15,7 +13,6 @@
 -- form, registered straight onto kora_lib -- the same registry the client compat's
 -- TriggerCallback actually awaits, and one fewer load-order dependency than
 -- reaching through the kora_core compat resource for an identical wrapper.
---
 -- SECURITY: identical posture to qb_events.lua. The client supplies intent only
 -- -- a slot, an amount, a target server id -- and every item name, weight,
 -- price, metadata blob and inventory key is re-read from authoritative state
@@ -119,12 +116,10 @@ local bridgeDrops = {}
 -- including every drop's full item list -- to any client that asks for it.
 -- Inventory contents are session-gated here, so this returns positional
 -- metadata only, filtered to the caller's routing bucket.
---
 -- Two further divergences, both consequences of drops being server-resolved in
 -- this resource (see client/compat.lua's setupDropTarget note): the map is keyed
 -- by the bare kora_inventory drop id, because upstream's client feeds that key
 -- straight back to `qb-inventory:server:openDrop`, and `entityId` is 0.
---
 -- `entityId` stays 0 even though kora_inventory now DOES render a bag on the floor
 -- (client/drops.lua). That prop is a local, non-networked object created
 -- independently on each client, so it has no network id to hand out and no
@@ -223,7 +218,6 @@ end)
 -- it finds at that slot. BuyItem already re-resolves the shop, its stock, the
 -- price, the caller's access/distance and the payment inside one lock, so the
 -- payload contributes only the shop id, the slot and the amount.
---
 -- Divergence: upstream's hardcoded 10.0 shop distance is replaced by the shop
 -- inventory's own configured `distance`, enforced by canAccess inside BuyItem
 -- along with its group/owner policy -- the same gate kora_inventory's own shop UI
@@ -277,7 +271,6 @@ end)
 -- the caller's OWN items when the payload omits a slot, and `info` is dropped
 -- entirely in favour of the source item's real metadata (AGENTS.md: metadata
 -- always comes from the source item).
---
 -- Divergence: upstream's hardcoded 5.0 give distance is replaced by
 -- Config.kora_inventory.interactionDistance (3.0 by default), which is what
 -- kora_inventory's own give intent enforces; the routing bucket is checked too,
@@ -355,7 +348,11 @@ Kora.callback.register('qb-inventory:server:giveItem', function(src, target, ite
                 -- Same rollback contract as server.lua's give intent: put it back in
                 -- the original slot, and be loud if even that fails.
                 if not api.AddItem(src, owned.name, giving, chosen, info, 'give-rollback') then
-                    Kora.logging.error('qb_callbacks.give_rollback_failed', 'qb give rollback failed', { inventoryKey = primary, item = owned.name })
+                    Kora.logging.error(
+                        'qb_callbacks.give_rollback_failed',
+                        'qb give rollback failed',
+                        { inventoryKey = primary, item = owned.name }
+                    )
                 end
                 return reject(src, 'recipient could not receive item')
             end

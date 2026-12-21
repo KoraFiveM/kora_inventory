@@ -1,6 +1,5 @@
 -- Client half of server/weapon_upkeep.lua: jam blocking and the clear-jam key,
 -- the upkeep progress bar, and the repair counter interaction.
---
 -- Nothing here is authority.
 --   * A jam is set (and cleared) only by the server. The server tells this
 --     client which slot is jammed; the client merely stops the local trigger
@@ -30,7 +29,10 @@ local function lang(key, vars, fallback)
 end
 
 local function notify(message, kind)
-    pcall(Kora.bridge.sendNotify, { title = lang('inventory.title', nil, 'Inventory'), message = message, type = kind or 'error' })
+    pcall(
+        Kora.bridge.sendNotify,
+        { title = lang('inventory.title', nil, 'Inventory'), message = message, type = kind or 'error' }
+    )
 end
 
 ---------------------------------------------------------------------------
@@ -62,11 +64,12 @@ local function showHint()
     if hintId then
         return
     end
-    local ok, id = pcall(Kora.bridge.drawText, lang('inventory.weapon_jammed_hint', nil, 'Weapon jammed — hold R to clear'), {
-        key = 'R',
-        icon = 'TriangleAlert',
-        position = 'bottom-center',
-    })
+    local ok, id =
+        pcall(Kora.bridge.drawText, lang('inventory.weapon_jammed_hint', nil, 'Weapon jammed — hold R to clear'), {
+            key = 'R',
+            icon = 'TriangleAlert',
+            position = 'bottom-center',
+        })
     if ok then
         hintId = id
     end
@@ -204,21 +207,32 @@ local function selectCounter(index)
         pendingConfirm = nil
         local ok, result = Kora.callback.trigger('kora_inventory:server:repairQuote', index)
         if ok ~= true or type(result) ~= 'table' then
-            notify(lang('inventory.weapon_repair_refused', { reason = tostring(result or 'unavailable') }, 'Weapon repairs unavailable.'))
+            notify(
+                lang(
+                    'inventory.weapon_repair_refused',
+                    { reason = tostring(result or 'unavailable') },
+                    'Weapon repairs unavailable.'
+                )
+            )
             return
         end
         pendingConfirm = { index = index, expires = GetGameTimer() + CONFIRM_WINDOW_MS }
-        notify(lang('inventory.weapon_repair_quote', {
-            weapon = tostring(result.weapon),
-            price = tonumber(result.price) or 0,
-            account = tostring(result.account),
-        }, 'Weapon repair quoted.'), 'info')
+        notify(
+            lang('inventory.weapon_repair_quote', {
+                weapon = tostring(result.weapon),
+                price = tonumber(result.price) or 0,
+                account = tostring(result.account),
+            }, 'Weapon repair quoted.'),
+            'info'
+        )
     end)
 end
 
 local function clearCounters()
     for _, id in ipairs(counterZones) do
-        pcall(function() exports.kora_target:removeZone(id) end)
+        pcall(function()
+            exports.kora_target:removeZone(id)
+        end)
     end
     counterZones = {}
 end
@@ -240,7 +254,9 @@ local function registerCounters()
                     {
                         label = tostring(counter.label or 'Weapon repairs'),
                         icon = 'screwdriver-wrench',
-                        onSelect = function() selectCounter(index) end,
+                        onSelect = function()
+                            selectCounter(index)
+                        end,
                     },
                 },
             }, { x = x, y = y, z = z }))

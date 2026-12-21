@@ -1,10 +1,8 @@
 -- Visible weapon carry, plus the draw/holster pacing that goes with it.
---
 -- Two halves of one feature, deliberately in one module because they share a
 -- single fact: whether a given weapon was openly carried. The carried list
 -- decides what other players see on a body, and "was it visible" is exactly
 -- what prices a draw (see `concealedDrawTime`).
---
 -- Authority. The carried list is built HERE from kora_core-owned PlayerData and
 -- pushed out on a server-set, replicated player state bag. A client never
 -- submits, edits or extends its own carried list -- it only renders whatever
@@ -13,7 +11,6 @@
 -- may say is "the draw you asked me for finished", and even that is matched
 -- against a pending request this file issued and re-resolved against the real
 -- slot before it is believed.
---
 -- Nothing here mutates an inventory. Equipping does not remove the weapon
 -- item (see server/useables.lua's note on why v1 keeps it in the slot).
 
@@ -153,7 +150,8 @@ local function buildCarryList(src)
         local item = items[slot]
         -- A weapon in hand is not also on the back.
         local inHand = holding and holding.slot == slot and holding.name == item.name
-        local rule = (not inHand) and type(item.name) == 'string' and not seen[item.name] and carryRule(item.name) or nil
+        local rule = (not inHand) and type(item.name) == 'string' and not seen[item.name] and carryRule(item.name)
+            or nil
         if rule then
             seen[item.name] = true
             local info = item.info or item.metadata
@@ -507,8 +505,14 @@ AddEventHandler('kora_core:server:inventoryChanged', function(src, path, value)
     local holding = equipped[src]
     if holding then
         -- Metadata on the held weapon cannot change the list worn on the body.
-        if type(path) == 'table' and #path == 2 and path[1] == 'items' and path[2] == holding.slot
-            and type(value) == 'table' and value.name == holding.name then
+        if
+            type(path) == 'table'
+            and #path == 2
+            and path[1] == 'items'
+            and path[2] == holding.slot
+            and type(value) == 'table'
+            and value.name == holding.name
+        then
             return
         end
         -- The held weapon may have just been moved, dropped or given away.
@@ -580,7 +584,9 @@ inventory.weaponCarry = {
     ---@return table|nil  -- { slot, name, components? } or nil when empty-handed
     equippedWeapon = function(src)
         local holding = equipped[src]
-        if not holding then return nil end
+        if not holding then
+            return nil
+        end
         local result = internal.copy(holding)
         local item = inventory.api.getItemBySlot(src, holding.slot)
         if item and item.name == holding.name then

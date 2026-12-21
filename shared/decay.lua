@@ -1,7 +1,6 @@
 -- Item decay / expiry: the pure maths. No state, no exports, no config reads
 -- except `D.config` at the bottom, so .workspace/test/smoke/decay.lua can
 -- drive every rule with explicit settings and a fixed clock.
---
 -- Model (lazy, server-authoritative, no per-item timers):
 --   * A decaying item carries `info.createdAt` (os.time() when it was made or
 --     first seen) and `info.decayLifetime` (seconds, the lifetime it was
@@ -52,16 +51,24 @@ end
 ---Seconds between online-player sweeps; 0 = off. Never below MIN_SWEEP_SECONDS
 ---so a typo cannot turn the sweep into a hot loop.
 function D.sweepSeconds(cfg)
-    if not D.enabled(cfg) then return 0 end
+    if not D.enabled(cfg) then
+        return 0
+    end
     local seconds = tonumber(cfg.sweepSeconds)
-    if seconds == nil then seconds = 300 end
-    if not finite(seconds) or seconds <= 0 then return 0 end
+    if seconds == nil then
+        seconds = 300
+    end
+    if not finite(seconds) or seconds <= 0 then
+        return 0
+    end
     return math.max(D.MIN_SWEEP_SECONDS, math.floor(seconds))
 end
 
 ---Whether time stops counting inside an inventory of this type.
 function D.paused(cfg, inventoryType)
-    if type(cfg) ~= 'table' or type(cfg.pauseIn) ~= 'table' then return false end
+    if type(cfg) ~= 'table' or type(cfg.pauseIn) ~= 'table' then
+        return false
+    end
     return D.PAUSE_TYPES[inventoryType] == true and cfg.pauseIn[inventoryType] == true
 end
 
@@ -73,20 +80,28 @@ end
 ---@param def table|nil kora_core item definition
 ---@param cfg table|nil
 function D.rule(name, def, cfg)
-    if not D.enabled(cfg) then return nil end
+    if not D.enabled(cfg) then
+        return nil
+    end
     name = itemKey(name)
-    if not name then return nil end
+    if not name then
+        return nil
+    end
     local entry
     if type(cfg.items) == 'table' and cfg.items[name] ~= nil then
         entry = cfg.items[name]
-        if type(entry) ~= 'table' then return nil end
+        if type(entry) ~= 'table' then
+            return nil
+        end
     elseif type(def) == 'table' and type(def.decay) == 'table' then
         entry = def.decay
     else
         return nil
     end
     local lifetime = positive(entry.lifetime)
-    if not lifetime then return nil end
+    if not lifetime then
+        return nil
+    end
     local into = type(entry.into) == 'string' and entry.into ~= '' and entry.into:lower() or nil
     -- defaultAction = 'remove' makes every spoiled item vanish; 'convert'
     -- (default) converts when the rule names an `into` item and removes otherwise.
@@ -97,7 +112,9 @@ function D.rule(name, def, cfg)
 end
 
 local function infoOf(item)
-    if type(item) ~= 'table' then return nil end
+    if type(item) ~= 'table' then
+        return nil
+    end
     if type(item.info) ~= 'table' then
         item.info = {}
     end
@@ -106,8 +123,12 @@ end
 
 -- `info` and `metadata` are two copies of the same table on a stored item.
 local function syncMetadata(item)
-    if item.metadata == item.info then return end
-    if type(item.metadata) ~= 'table' then item.metadata = {} end
+    if item.metadata == item.info then
+        return
+    end
+    if type(item.metadata) ~= 'table' then
+        item.metadata = {}
+    end
     for key in pairs(D.KEYS) do
         item.metadata[key] = item.info[key]
     end
@@ -120,7 +141,9 @@ end
 
 ---Seconds the item has aged at `now`. Time stops at `decayPausedAt`.
 function D.age(info, now)
-    if not D.stamped(info) then return nil end
+    if not D.stamped(info) then
+        return nil
+    end
     local upTo = finite(info.decayPausedAt) and info.decayPausedAt or now
     local age = upTo - info.createdAt
     return age > 0 and age or 0 -- a clock set back must not make items older
@@ -135,10 +158,16 @@ end
 
 ---Clamps to 0..1 (1 = fresh, 0 = spoiled).
 function D.fraction(remaining, lifetime)
-    if not finite(remaining) or not positive(lifetime) then return 0 end
+    if not finite(remaining) or not positive(lifetime) then
+        return 0
+    end
     local value = remaining / lifetime
-    if value < 0 then return 0 end
-    if value > 1 then return 1 end
+    if value < 0 then
+        return 0
+    end
+    if value > 1 then
+        return 1
+    end
     return value
 end
 
@@ -146,9 +175,13 @@ end
 ---Returns nil for items that do not decay or are not stamped yet; otherwise
 ---{ remaining, fraction, lifetime, expired, paused }.
 function D.status(info, rule, now)
-    if not rule or not D.stamped(info) then return nil end
+    if not rule or not D.stamped(info) then
+        return nil
+    end
     local lifetime = D.lifetime(info, rule)
-    if not lifetime then return nil end
+    if not lifetime then
+        return nil
+    end
     local remaining = lifetime - D.age(info, now)
     return {
         remaining = remaining > 0 and remaining or 0,
@@ -162,7 +195,9 @@ end
 ---Stamp an item that has no stamp. `paused` = it sits in a paused inventory, so
 ---the clock starts stopped. Returns true when the item changed.
 function D.stampItem(item, rule, now, paused)
-    if not rule or type(item) ~= 'table' then return false end
+    if not rule or type(item) ~= 'table' then
+        return false
+    end
     local info = infoOf(item)
     local changed = false
     if not D.stamped(info) then
@@ -178,14 +213,18 @@ function D.stampItem(item, rule, now, paused)
         info.decayPausedAt = now
         changed = true
     end
-    if changed then syncMetadata(item) end
+    if changed then
+        syncMetadata(item)
+    end
     return changed
 end
 
 ---Start the pause clock (item enters a paused inventory).
 function D.enterItem(item, now)
     local info = type(item) == 'table' and infoOf(item)
-    if not info or not D.stamped(info) or finite(info.decayPausedAt) then return false end
+    if not info or not D.stamped(info) or finite(info.decayPausedAt) then
+        return false
+    end
     info.decayPausedAt = now
     syncMetadata(item)
     return true
@@ -195,10 +234,14 @@ end
 ---by the time spent paused so that time did not count.
 function D.leaveItem(item, now)
     local info = type(item) == 'table' and infoOf(item)
-    if not info or not finite(info.decayPausedAt) then return false end
+    if not info or not finite(info.decayPausedAt) then
+        return false
+    end
     if D.stamped(info) then
         local paused = now - info.decayPausedAt
-        if paused > 0 then info.createdAt = info.createdAt + paused end
+        if paused > 0 then
+            info.createdAt = info.createdAt + paused
+        end
     end
     info.decayPausedAt = nil
     syncMetadata(item)
@@ -208,7 +251,9 @@ end
 ---Apply the move into an inventory: pause when it is paused, resume otherwise.
 ---Moving within one paused inventory keeps the original pause start.
 function D.placeItem(item, destinationPaused, now)
-    if destinationPaused then return D.enterItem(item, now) end
+    if destinationPaused then
+        return D.enterItem(item, now)
+    end
     return D.leaveItem(item, now)
 end
 
@@ -218,16 +263,22 @@ end
 ---target changed. Policy 'separate' never merges stamps (stack checks already
 ---keep differently stamped items apart), so this is a no-op there.
 function D.mergeItems(target, incoming, now, policy)
-    if policy == 'separate' or type(target) ~= 'table' or type(incoming) ~= 'table' then return false end
+    if policy == 'separate' or type(target) ~= 'table' or type(incoming) ~= 'table' then
+        return false
+    end
     local targetInfo, incomingInfo = infoOf(target), infoOf(incoming)
     local targetStamped, incomingStamped = D.stamped(targetInfo), D.stamped(incomingInfo)
-    if not incomingStamped then return false end
+    if not incomingStamped then
+        return false
+    end
     if targetStamped then
         -- "Oldest" = least life left (not raw age: lifetimes may differ). A tie
         -- keeps the target's stamp.
         local mineLeft = (D.lifetime(targetInfo) or 0) - D.age(targetInfo, now)
         local theirsLeft = (D.lifetime(incomingInfo) or 0) - D.age(incomingInfo, now)
-        if mineLeft <= theirsLeft then return false end
+        if mineLeft <= theirsLeft then
+            return false
+        end
     end
     targetInfo.createdAt = incomingInfo.createdAt
     targetInfo.decayLifetime = incomingInfo.decayLifetime
@@ -238,18 +289,26 @@ end
 
 ---Copy of an info table without the decay bookkeeping keys.
 function D.strip(info)
-    if type(info) ~= 'table' then return info end
-    if info.createdAt == nil and info.decayLifetime == nil and info.decayPausedAt == nil then return info end
+    if type(info) ~= 'table' then
+        return info
+    end
+    if info.createdAt == nil and info.decayLifetime == nil and info.decayPausedAt == nil then
+        return info
+    end
     local out = {}
     for key, value in pairs(info) do
-        if not D.KEYS[key] then out[key] = value end
+        if not D.KEYS[key] then
+            out[key] = value
+        end
     end
     return out
 end
 
 ---Remove the decay stamp from an item (shop stock never ages).
 function D.unstampItem(item)
-    if type(item) ~= 'table' then return false end
+    if type(item) ~= 'table' then
+        return false
+    end
     local had = false
     for _, field in ipairs({ 'info', 'metadata' }) do
         local table_ = item[field]
@@ -269,7 +328,9 @@ end
 ---'oldest' ignores the stamps (they are reconciled on merge); 'separate' keeps
 ---them so only identically stamped items stack.
 function D.comparable(info, policy)
-    if policy == 'separate' then return info end
+    if policy == 'separate' then
+        return info
+    end
     return D.strip(info)
 end
 
@@ -279,7 +340,9 @@ local UNITS = { { 86400, 'd' }, { 3600, 'h' }, { 60, 'm' }, { 1, 's' } }
 ---anything under a second reads '0s'.
 function D.format(seconds)
     seconds = tonumber(seconds)
-    if not finite(seconds) or seconds < 1 then return '0s' end
+    if not finite(seconds) or seconds < 1 then
+        return '0s'
+    end
     seconds = math.floor(seconds)
     local parts = {}
     for _, unit in ipairs(UNITS) do
@@ -288,7 +351,9 @@ function D.format(seconds)
             parts[#parts + 1] = count .. unit[2]
             seconds = seconds - count * unit[1]
         end
-        if #parts == 2 then break end
+        if #parts == 2 then
+            break
+        end
     end
     return table.concat(parts, ' ')
 end
@@ -296,7 +361,9 @@ end
 ---The view-only `decay` field for an item: { remaining, fraction }, or nil.
 function D.viewField(info, rule, now)
     local status = D.status(info, rule, now)
-    if not status then return nil end
+    if not status then
+        return nil
+    end
     return { remaining = math.floor(status.remaining), fraction = status.fraction }
 end
 

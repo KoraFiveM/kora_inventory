@@ -8,12 +8,10 @@
 -- default (Config.ShopHints.showText) and, when enabled, is still dropped at any
 -- counter served by a ped - 24/7, liquor or Ammu-Nation - unless
 -- Config.ShopClerks.showLabel (see KoraInventory.shopHasClerk).
---
 -- Points come from each shop's `locations` in Config.kora_inventory.shops, so any
 -- shop type with a fixed location list is covered without code changes. A shop
 -- opts out with `hint = false` (or `enabled = false`). Vending machines are model
 -- targets with no fixed points, so they get no marker.
---
 -- Cost: one Kora.zones sphere (radius Config.ShopHints.drawDistance) per point.
 -- Nothing runs while the player is far from every point; a per-frame draw thread
 -- starts when the first sphere is entered and ends when the last one is left.
@@ -26,9 +24,13 @@ local points = {}
 local color = FALLBACK_COLOR
 
 local function hexToColor(hex)
-    if type(hex) ~= 'string' then return nil end
+    if type(hex) ~= 'string' then
+        return nil
+    end
     local r, g, b = hex:match('^#?(%x%x)(%x%x)(%x%x)')
-    if not r then return nil end
+    if not r then
+        return nil
+    end
     return { r = tonumber(r, 16), g = tonumber(g, 16), b = tonumber(b, 16) }
 end
 
@@ -44,19 +46,25 @@ local function collectPoints()
     points = {}
     local clerkLabel = Config.ShopClerks and Config.ShopClerks.showLabel == true
     local config = Config.ShopHints
-    if type(config) ~= 'table' or config.enabled ~= true then return end
+    if type(config) ~= 'table' or config.enabled ~= true then
+        return
+    end
     local markerAtPeds = config.markerAtPeds == true
     local showText = config.showText == true
     local zOffset = tonumber(config.marker and config.marker.zOffset) or 0.0
     for _, shop in pairs((Config.kora_inventory and Config.kora_inventory.shops) or {}) do
         if type(shop) == 'table' and shop.enabled ~= false and shop.hint ~= false then
             for _, location in ipairs(shop.locations or {}) do
-                local hasPed = KoraInventory and KoraInventory.shopHasClerk and KoraInventory.shopHasClerk(shop, location)
+                local hasPed = KoraInventory
+                    and KoraInventory.shopHasClerk
+                    and KoraInventory.shopHasClerk(shop, location)
                 local noMarker = hasPed and not markerAtPeds
                 local noText = not showText or (hasPed and not clerkLabel)
                 if not (noMarker and noText) then
                     points[#points + 1] = {
-                        x = location.x, y = location.y, z = location.z + zOffset,
+                        x = location.x,
+                        y = location.y,
+                        z = location.z + zOffset,
                         noMarker = noMarker or nil,
                         noText = noText or nil,
                     }
@@ -68,7 +76,9 @@ end
 
 local function run()
     collectPoints()
-    if #points == 0 then return end
+    if #points == 0 then
+        return
+    end
     refreshColor()
 
     local config = Config.ShopHints
@@ -78,7 +88,9 @@ local function run()
     local rotation = FLIPPED_TYPES[markerType] and 180.0 or 0.0
     local alpha = Kora.util.clamp(math.floor(tonumber(config.alpha) or 160), 0, 255)
     local drawDistance = tonumber(config.drawDistance) or 10.0
-    if drawDistance <= 0 then return end
+    if drawDistance <= 0 then
+        return
+    end
     local bob, spin = marker.bob == true, marker.rotate == true
     local text -- resolved on first approach so locale loading order never matters
 
@@ -87,16 +99,41 @@ local function run()
 
     local function draw()
         refreshColor()
-        if config.showText == true then text = Kora.lang('shop_hints.text') end
+        if config.showText == true then
+            text = Kora.lang('shop_hints.text')
+        end
         local textColor = { r = color.r, g = color.g, b = color.b, a = 255 }
         while #near > 0 do
             local bobOffset = bob and math.sin(GetGameTimer() / 400.0) * 0.05 or 0.0
             for i = 1, #near do
                 local point = near[i]
                 if not point.noMarker then
-                    DrawMarker(markerType, point.x, point.y, point.z + bobOffset, 0.0, 0.0, 0.0, rotation, 0.0, 0.0,
-                        scale.x, scale.y, scale.z, color.r, color.g, color.b, alpha, false, true, 2,
-                        spin, nil, nil, false)
+                    DrawMarker(
+                        markerType,
+                        point.x,
+                        point.y,
+                        point.z + bobOffset,
+                        0.0,
+                        0.0,
+                        0.0,
+                        rotation,
+                        0.0,
+                        0.0,
+                        scale.x,
+                        scale.y,
+                        scale.z,
+                        color.r,
+                        color.g,
+                        color.b,
+                        alpha,
+                        false,
+                        true,
+                        2,
+                        spin,
+                        nil,
+                        nil,
+                        false
+                    )
                 end
                 if text and not point.noText then
                     Kora.drawing.text3d({ x = point.x, y = point.y, z = point.z + 0.45 }, text, {
@@ -137,5 +174,7 @@ end
 run()
 
 AddEventHandler('onClientResourceStart', function(resource)
-    if resource == 'kora_theme' then refreshColor() end
+    if resource == 'kora_theme' then
+        refreshColor()
+    end
 end)

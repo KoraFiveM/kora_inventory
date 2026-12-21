@@ -1,5 +1,4 @@
 -- Privacy-preserving client resolver for an inventory "give" action.
---
 -- This file deliberately has no NUI calls and no server event calls.  The NUI
 -- bridge can ask whether a recipient is available and start selection, but it
 -- must never receive a player list, a player name, a ped handle, or a server
@@ -7,7 +6,6 @@
 -- local `kora_inventory:client:giveTargetResolved` event and submits the bounded
 -- intent to kora_inventory's server authority, which still validates range,
 -- bucket, session, source slot and amount immediately before transfer.
---
 -- Integration contract (implemented by client.lua/client/ui.lua):
 --   TriggerEvent('kora_inventory:client:requestGiveAvailability')
 --     -> kora_inventory:ui:giveAvailability { available = boolean }
@@ -17,7 +15,6 @@
 --        }
 --        or { requestId = requestId, cancelled = true, reason = string }
 --   TriggerEvent('kora_inventory:client:cancelGiveTarget', reason?)
---
 -- `kora_inventory:ui:giveTargeting` contains only `{ active = boolean }`.  The
 -- UI bridge uses it to relinquish NUI focus while kora_target is selecting an
 -- in-world ped, then restores focus on resolve/cancel.  Keeping focus control
@@ -190,7 +187,8 @@ function giveTarget.request(requestId, label)
     local ok, registrationId = pcall(function()
         return exports.kora_target:addEntity(peds, {
             {
-                label = type(label) == 'string' and label or KoraInventory.text('inventory.give_selected', 'Give selected item'),
+                label = type(label) == 'string' and label
+                    or KoraInventory.text('inventory.give_selected', 'Give selected item'),
                 icon = 'HandHeart',
                 distance = giveDistance(),
                 canInteract = function(entity)

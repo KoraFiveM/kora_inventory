@@ -1,5 +1,4 @@
 -- Durable storage for SECONDARY inventories only.
---
 -- Player slots deliberately do not appear here. kora_core remains the sole owner
 -- of PlayerData.items and players.inventory; this module only persists the
 -- inventory records kora_inventory owns (stashes, vehicle stores, containers and
@@ -19,13 +18,21 @@ local writes, inflight = {}, {}
 
 function persistence.withLock(kind, id, handler)
     local inventoryKey, owner = ('%s:%s'):format(kind, tostring(id)), coroutine.running() or 'main'
-    if inflight[inventoryKey] then return false, 'inventory persistence busy' end
-    if writes[inventoryKey] and writes[inventoryKey] ~= owner then return false, 'inventory persistence busy' end
+    if inflight[inventoryKey] then
+        return false, 'inventory persistence busy'
+    end
+    if writes[inventoryKey] and writes[inventoryKey] ~= owner then
+        return false, 'inventory persistence busy'
+    end
     local nested = writes[inventoryKey] ~= nil
     writes[inventoryKey] = owner
     local results = table.pack(pcall(handler))
-    if not nested then writes[inventoryKey] = nil end
-    if not results[1] then return false, tostring(results[2]) end
+    if not nested then
+        writes[inventoryKey] = nil
+    end
+    if not results[1] then
+        return false, tostring(results[2])
+    end
     return table.unpack(results, 2, results.n)
 end
 
@@ -245,18 +252,26 @@ end
 function persistence.save(inv)
     local inventoryKey = ('%s:%s'):format(inv.type, tostring(inv.id))
     if not inv.policyOwner then
-        if writes[inventoryKey] and writes[inventoryKey] ~= (coroutine.running() or 'main') then return false, 'inventory persistence busy' end
+        if writes[inventoryKey] and writes[inventoryKey] ~= (coroutine.running() or 'main') then
+            return false, 'inventory persistence busy'
+        end
         inflight[inventoryKey] = (inflight[inventoryKey] or 0) + 1
         local results = table.pack(pcall(saveInventory, inv))
         inflight[inventoryKey] = inflight[inventoryKey] - 1
-        if inflight[inventoryKey] == 0 then inflight[inventoryKey] = nil end
-        if not results[1] then return false, tostring(results[2]) end
+        if inflight[inventoryKey] == 0 then
+            inflight[inventoryKey] = nil
+        end
+        if not results[1] then
+            return false, tostring(results[2])
+        end
         return table.unpack(results, 2, results.n)
     end
     return persistence.withLock(inv.type, inv.id, function()
         local snapshot = dirty[inventoryKey]
         local ok, err = saveInventory(inv)
-        if ok and dirty[inventoryKey] == snapshot then dirty[inventoryKey] = nil end
+        if ok and dirty[inventoryKey] == snapshot then
+            dirty[inventoryKey] = nil
+        end
         return ok, err
     end)
 end
@@ -286,7 +301,11 @@ function persistence.flush()
             end
         else
             failed[#failed + 1] = { key = inventoryKey, error = err }
-            Kora.logging.error('persistence.save_failed', 'Inventory save failed', { inventoryKey = inventoryKey, error = tostring(err) })
+            Kora.logging.error(
+                'persistence.save_failed',
+                'Inventory save failed',
+                { inventoryKey = inventoryKey, error = tostring(err) }
+            )
         end
     end
     return #failed == 0, failed
@@ -330,22 +349,36 @@ function persistence.deleteLegacyPoliceTrash()
         return false, tokenError or 'inventory deletion receipt could not be created'
     end
     local called, result, err = pcall(Kora.sql.transactionChecked, {
-        { query = [[INSERT INTO `kora_inventory_migration_rows`
+        {
+            query = [[INSERT INTO `kora_inventory_migration_rows`
             (`source_name`,`source_key`,`source_checksum`,`inventory_type`,`inventory_id`,`status`)
             VALUES ('inventories','stash:policetrash',?,'stash','policetrash','deleted'),
                    ('stashitems','stash:policetrash',?,'stash','policetrash','deleted')
             ON DUPLICATE KEY UPDATE `status`='deleted', `imported_at`=CURRENT_TIMESTAMP]],
-          values = { string.rep('0', 64), string.rep('0', 64) } },
-        { query = [[DELETE FROM `kora_inventory_inventories`
-            WHERE `inventory_type` = 'stash' AND `inventory_id` = 'policetrash']] },
+            values = { string.rep('0', 64), string.rep('0', 64) },
+        },
+        {
+            query = [[DELETE FROM `kora_inventory_inventories`
+            WHERE `inventory_type` = 'stash' AND `inventory_id` = 'policetrash']],
+        },
         -- ROW_COUNT() is the immediately preceding DELETE's durable result.
-        { query = [[UPDATE `kora_inventory_migration_rows` SET `source_checksum`=CONCAT(?,':',ROW_COUNT())
-            WHERE `source_name`='inventories' AND `source_key`='stash:policetrash']], values = { token }, expectedRows = 1 },
+        {
+            query = [[UPDATE `kora_inventory_migration_rows` SET `source_checksum`=CONCAT(?,':',ROW_COUNT())
+            WHERE `source_name`='inventories' AND `source_key`='stash:policetrash']],
+            values = { token },
+            expectedRows = 1,
+        },
     })
-    if not called then err, result = tostring(result), nil end
-    if result and result.success then return true, nil, result.results[2].affectedRows end
+    if not called then
+        err, result = tostring(result), nil
+    end
+    if result and result.success then
+        return true, nil, result.results[2].affectedRows
+    end
     local failure = err or (result and result.message) or 'inventory deletion could not be confirmed'
-    if result and result.code ~= 'indeterminate' then return false, failure end
+    if result and result.code ~= 'indeterminate' then
+        return false, failure
+    end
 
     -- The caller retains the mutation and persistence locks while this yields.
     -- A locking read on the write pool waits for the original transaction even
@@ -354,14 +387,20 @@ function persistence.deleteLegacyPoliceTrash()
     Kora.logging.warn('persistence.policetrash_pending', 'Policetrash deletion is awaiting durable reconciliation')
     while true do
         local readOK, snapshot = pcall(Kora.sql.transactionChecked, {
-            { query = [[SELECT `source_checksum` FROM `kora_inventory_migration_rows`
-                WHERE `source_name`='inventories' AND `source_key`='stash:policetrash' FOR UPDATE]] },
+            {
+                query = [[SELECT `source_checksum` FROM `kora_inventory_migration_rows`
+                WHERE `source_name`='inventories' AND `source_key`='stash:policetrash' FOR UPDATE]],
+            },
         })
         if readOK and snapshot and snapshot.success then
             local row = snapshot.results[1][1]
             local receipt = row and row.source_checksum
-            if receipt == token .. ':0' then return true, nil, 0 end
-            if receipt == token .. ':1' then return true, nil, 1 end
+            if receipt == token .. ':0' then
+                return true, nil, 0
+            end
+            if receipt == token .. ':1' then
+                return true, nil, 1
+            end
             return false, failure
         end
         Wait(1000)
@@ -524,7 +563,8 @@ function persistence.auditQuery(filter, limit, offset)
     local rows, err = dbQuery(
         'SELECT UNIX_TIMESTAMP(`created_at`) AS `at`,`action`,`citizenid`,`source`,`item`,`amount`,'
             .. '`inventory_type`,`inventory_id`,`resource`,`reason` FROM `kora_inventory_audit`'
-            .. where .. ' ORDER BY `created_at` DESC,`id` DESC LIMIT ? OFFSET ?',
+            .. where
+            .. ' ORDER BY `created_at` DESC,`id` DESC LIMIT ? OFFSET ?',
         params
     )
     if not rows then
@@ -547,9 +587,11 @@ function persistence.auditSummary(since, limit)
     local summary = { resources = {}, items = {} }
     for _, spec in ipairs({ { 'resources', 'resource' }, { 'items', 'item' } }) do
         local rows, err = dbQuery(
-            ('SELECT `%s` AS `name`,SUM(`amount`) AS `amount`,COUNT(*) AS `count` FROM `kora_inventory_audit` '
+            (
+                'SELECT `%s` AS `name`,SUM(`amount`) AS `amount`,COUNT(*) AS `count` FROM `kora_inventory_audit` '
                 .. "WHERE `created_at` >= FROM_UNIXTIME(?) AND `action` <> 'remove' AND `%s` IS NOT NULL "
-                .. 'GROUP BY `%s` ORDER BY `amount` DESC LIMIT ?'):format(spec[2], spec[2], spec[2]),
+                .. 'GROUP BY `%s` ORDER BY `amount` DESC LIMIT ?'
+            ):format(spec[2], spec[2], spec[2]),
             { tonumber(since) or 0, limit }
         )
         if not rows then
@@ -784,7 +826,9 @@ local function importLegacyRow(source, defaultType, row, opts, report)
         importLegacyRowUnlocked(source, kind, id, row, opts, report)
         return true
     end)
-    if not ok then error(err) end
+    if not ok then
+        error(err)
+    end
 end
 
 -- Idempotent, non-destructive import. It never deletes or modifies a legacy
@@ -837,7 +881,11 @@ function persistence.migrateLegacy(opts)
     state.migrating = false
     if not ok then
         state.lastError = result
-        Kora.logging.error('persistence.legacy_migration_failed', 'Legacy migration failed', { error = tostring(result) })
+        Kora.logging.error(
+            'persistence.legacy_migration_failed',
+            'Legacy migration failed',
+            { error = tostring(result) }
+        )
         return nil, result
     end
     state.lastMigration = result
@@ -877,13 +925,21 @@ local function bootstrap()
     local sqlReady, readyErr = Kora.sql.ready(60000)
     if not sqlReady then
         state.lastError = readyErr or 'kora_sql did not become ready'
-        Kora.logging.error('persistence.sql_not_ready', 'Secondary persistence unavailable', { error = tostring(state.lastError) })
+        Kora.logging.error(
+            'persistence.sql_not_ready',
+            'Secondary persistence unavailable',
+            { error = tostring(state.lastError) }
+        )
         return
     end
     local reports, migrationErr = Kora.sql.ensureTables(KoraInventorySchema)
     if migrationErr then
         state.lastError = migrationErr
-        Kora.logging.error('schema.setup_failed', 'Secondary-inventory schema setup failed', { error = tostring(migrationErr) })
+        Kora.logging.error(
+            'schema.setup_failed',
+            'Secondary-inventory schema setup failed',
+            { error = tostring(migrationErr) }
+        )
         return
     end
     for _, report in ipairs(type(reports) == 'table' and reports or {}) do
@@ -924,18 +980,28 @@ RegisterCommand('kora_inventory-migrate', function(source, args)
         if migrate then
             local report, err = persistence.migrateLegacy(migrate.options)
             if report then
-                Kora.logging.info(migrate.done[1], migrate.done[2],
-                    { imported = report.imported, skipped = report.skipped, quarantined = report.quarantined })
+                Kora.logging.info(
+                    migrate.done[1],
+                    migrate.done[2],
+                    { imported = report.imported, skipped = report.skipped, quarantined = report.quarantined }
+                )
             else
                 Kora.logging.error(migrate.failed[1], migrate.failed[2], { error = tostring(err) })
             end
         elseif action == 'verify' then
             local report, err = persistence.verifyMigration()
             if report then
-                Kora.logging.info('migrate.verify_complete', 'Legacy migration verification complete',
-                    { checked = report.checked, malformed = #report.malformed })
+                Kora.logging.info(
+                    'migrate.verify_complete',
+                    'Legacy migration verification complete',
+                    { checked = report.checked, malformed = #report.malformed }
+                )
             else
-                Kora.logging.error('migrate.verify_failed', 'Legacy migration verification failed', { error = tostring(err) })
+                Kora.logging.error(
+                    'migrate.verify_failed',
+                    'Legacy migration verification failed',
+                    { error = tostring(err) }
+                )
             end
         else
             Kora.logging.warn('migrate.usage', 'Usage: kora_inventory-migrate dry-run|run|retry|verify')

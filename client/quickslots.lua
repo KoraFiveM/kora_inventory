@@ -1,10 +1,8 @@
 -- Quick slots: shortcuts, NOT physical slots.
---
 -- Items stay in the player's normal inventory (kora_core PlayerData.items).
 -- A quick slot is a pointer that resolves (shared/quickslots.lua) to the real
 -- slot of a matching item; it exists only to show a shortcut beside the
 -- inventory, in the on-screen hotbar, and to give that item a hotkey.
---
 -- Boundary, the same one client/hotbar.lua keeps:
 --   * nothing is stored on the server and no server event is added here. A
 --     hotkey resolves its slot and goes through KoraInventory.useSlot, the
@@ -46,7 +44,9 @@ if settings.enabled == false then
     -- delay matches client/ui.lua's locale push (React attaches its listener
     -- after the document has loaded).
     api.push = function() end
-    api.hud = function() return nil end
+    api.hud = function()
+        return nil
+    end
     CreateThread(function()
         Wait(2500)
         send(NUI_MESSAGE, { enabled = false })
@@ -58,7 +58,10 @@ end
 -- of a command name and a KVP key, so it is restricted to word characters.
 local slotsConfig, configById = {}, {}
 for _, entry in ipairs(type(settings.slots) == 'table' and settings.slots or {}) do
-    if type(entry) == 'table' and type(entry.id) == 'string' and entry.id:match('^[%w_]+$')
+    if
+        type(entry) == 'table'
+        and type(entry.id) == 'string'
+        and entry.id:match('^[%w_]+$')
         and not configById[entry.id]
     then
         slotsConfig[#slotsConfig + 1] = entry
@@ -100,8 +103,13 @@ local function cleanPins(raw)
         return pins
     end
     for id, pin in pairs(raw) do
-        if configById[id] and not configById[id].linkedTo and type(pin) == 'table'
-            and type(pin.name) == 'string' and #pin.name > 0 and #pin.name <= 64
+        if
+            configById[id]
+            and not configById[id].linkedTo
+            and type(pin) == 'table'
+            and type(pin.name) == 'string'
+            and #pin.name > 0
+            and #pin.name <= 64
         then
             pins[id] = {
                 name = pin.name,
@@ -142,7 +150,9 @@ local handles = {}
 ---shows up the next time the inventory opens. Falls back to ''.
 local function keyLabel(id)
     local handle = handles[id]
-    local ok, binding = pcall(function() return handle and handle.getCurrentBinding() end)
+    local ok, binding = pcall(function()
+        return handle and handle.getCurrentBinding()
+    end)
     if ok and type(binding) == 'string' and binding ~= '' and binding ~= 'NULL' then
         return binding
     end
@@ -178,8 +188,14 @@ local lastSignature
 local function signature(resolved)
     local parts = {}
     for index, entry in ipairs(resolved) do
-        parts[index] = ('%s|%s|%s|%s|%s|%s'):format(entry.id, tostring(entry.slot), tostring(entry.name),
-            tostring(entry.total), tostring(entry.pinned), entry.key)
+        parts[index] = ('%s|%s|%s|%s|%s|%s'):format(
+            entry.id,
+            tostring(entry.slot),
+            tostring(entry.name),
+            tostring(entry.total),
+            tostring(entry.pinned),
+            entry.key
+        )
     end
     return table.concat(parts, ';')
 end
@@ -198,7 +214,9 @@ function api.push(force)
         enabled = true,
         hideWhenMissing = liveSettings().hideWhenMissing ~= false,
         showKeyHints = liveSettings().showKeyHints ~= false,
-        drawer = { startCollapsed = type(liveSettings().drawer) == 'table' and liveSettings().drawer.startCollapsed == true },
+        drawer = {
+            startCollapsed = type(liveSettings().drawer) == 'table' and liveSettings().drawer.startCollapsed == true,
+        },
         slots = resolved,
     })
 end

@@ -1,12 +1,16 @@
 -- /config editor schema for layouts, quick slots, ammo info, QoL and trunk cargo.
-if not (Kora and Kora.config and Kora.config.adopt) then return end
+if not (Kora and Kora.config and Kora.config.adopt) then
+    return
+end
 
 local cfg = Config.kora_inventory
 local K = Kora.config
 local APPLY_OPEN = ' Applies the next time a player opens their inventory.'
 
 local function ensure(parent, key)
-    if type(parent[key]) ~= 'table' then parent[key] = {} end
+    if type(parent[key]) ~= 'table' then
+        parent[key] = {}
+    end
     return parent[key]
 end
 
@@ -23,7 +27,8 @@ local weightWarnings = ensure(ui, 'weightWarnings')
 
 ui.layout = K.enum(ui.layout, {
     label = 'Default inventory layout',
-    description = 'The inventory window layout every player gets by default: Classic is the original two-panel window, Loadout adds an equipment-focused side panel, Compact is a smaller single-column window, and Dock pins the inventory to the screen edge. Players can override it when players may choose their layout is on.' .. APPLY_OPEN,
+    description = 'The inventory window layout every player gets by default: Classic is the original two-panel window, Loadout adds an equipment-focused side panel, Compact is a smaller single-column window, and Dock pins the inventory to the screen edge. Players can override it when players may choose their layout is on.'
+        .. APPLY_OPEN,
     options = {
         { value = 'classic', label = 'Classic (original window)' },
         { value = 'loadout', label = 'Loadout' },
@@ -42,7 +47,9 @@ local layoutLabels = {
 for _, id in ipairs({ 'classic', 'loadout', 'compact', 'dock' }) do
     layouts[id] = K.boolean(layouts[id], {
         label = ('Allow the %s layout'):format(layoutLabels[id]),
-        description = ('When off, the %s layout is hidden from the layout picker and cannot be used, even as the server default. If every layout is switched off, Classic stays available.'):format(layoutLabels[id]) .. APPLY_OPEN,
+        description = ('When off, the %s layout is hidden from the layout picker and cannot be used, even as the server default. If every layout is switched off, Classic stays available.'):format(
+            layoutLabels[id]
+        ) .. APPLY_OPEN,
         live = true,
     })
 end
@@ -62,7 +69,8 @@ quickSlots.enabled = K.boolean(quickSlots.enabled, {
 
 quickSlots.hideWhenMissing = K.boolean(quickSlots.hideWhenMissing, {
     label = 'Hide empty quick slots',
-    description = 'When on, a quick slot with no matching item is hidden. When off, it shows as a greyed placeholder.' .. APPLY_OPEN,
+    description = 'When on, a quick slot with no matching item is hidden. When off, it shows as a greyed placeholder.'
+        .. APPLY_OPEN,
     live = true,
 })
 
@@ -75,7 +83,8 @@ quickSlots.showKeyHints = K.boolean(quickSlots.showKeyHints, {
 if type(quickSlots.drawer) == 'table' then
     quickSlots.drawer.startCollapsed = K.boolean(quickSlots.drawer.startCollapsed, {
         label = 'Quick slot drawer starts collapsed',
-        description = 'When on, the quick slot drawer on the side of the inventory starts folded into a thin handle until the player opens it. After a player opens or closes it once, their own choice is remembered.' .. APPLY_OPEN,
+        description = 'When on, the quick slot drawer on the side of the inventory starts folded into a thin handle until the player opens it. After a player opens or closes it once, their own choice is remembered.'
+            .. APPLY_OPEN,
         live = true,
     })
 end
@@ -121,7 +130,8 @@ ammoInfo.showCompatible = K.boolean(ammoInfo.showCompatible, {
 
 ui.rightClick = K.enum(ui.rightClick, {
     label = 'Right-click action',
-    description = 'What right-clicking an item does: Split opens the split-stack dialog, Menu opens a small context menu (Use, Split, Drop, Give, Ammo info, Copy) showing only what applies, None does nothing. This replaces the older right-click splits stacks switch.' .. APPLY_OPEN,
+    description = 'What right-clicking an item does: Split opens the split-stack dialog, Menu opens a small context menu (Use, Split, Drop, Give, Ammo info, Copy) showing only what applies, None does nothing. This replaces the older right-click splits stacks switch.'
+        .. APPLY_OPEN,
     options = {
         { value = 'split', label = 'Split stack dialog' },
         { value = 'menu', label = 'Context menu' },
@@ -132,13 +142,15 @@ ui.rightClick = K.enum(ui.rightClick, {
 
 ui.quickTransfer = K.boolean(ui.quickTransfer, {
     label = 'Shift-click quick transfer',
-    description = 'Shift+click moves a whole stack to the other open inventory. The server still checks every move.' .. APPLY_OPEN,
+    description = 'Shift+click moves a whole stack to the other open inventory. The server still checks every move.'
+        .. APPLY_OPEN,
     live = true,
 })
 
 ui.modifierDrag = K.boolean(ui.modifierDrag, {
     label = 'Ctrl and Alt drag amounts',
-    description = 'Ctrl+drag moves half a stack and Alt+drag moves a single item. The server still checks every move.' .. APPLY_OPEN,
+    description = 'Ctrl+drag moves half a stack and Alt+drag moves a single item. The server still checks every move.'
+        .. APPLY_OPEN,
     live = true,
 })
 
@@ -150,7 +162,8 @@ ui.quickAmounts = K.boolean(ui.quickAmounts, {
 
 ui.filters = K.boolean(ui.filters, {
     label = 'Category filter chips',
-    description = 'Shows category chips (All, Weapons, Ammo, Consumables, Other) that dim non-matching slots.' .. APPLY_OPEN,
+    description = 'Shows category chips (All, Weapons, Ammo, Consumables, Other) that dim non-matching slots.'
+        .. APPLY_OPEN,
     live = true,
 })
 
@@ -168,7 +181,8 @@ weightWarnings.enabled = K.boolean(weightWarnings.enabled, {
 
 weightWarnings.warnAt = K.number(weightWarnings.warnAt, {
     label = 'Weight warning level',
-    description = 'Fraction of the maximum weight at which the weight bar turns amber (0.75 = 75 percent).' .. APPLY_OPEN,
+    description = 'Fraction of the maximum weight at which the weight bar turns amber (0.75 = 75 percent).'
+        .. APPLY_OPEN,
     min = 0.01,
     max = 1,
     step = 0.01,
@@ -177,7 +191,8 @@ weightWarnings.warnAt = K.number(weightWarnings.warnAt, {
 
 weightWarnings.dangerAt = K.number(weightWarnings.dangerAt, {
     label = 'Weight danger level',
-    description = 'Fraction of the maximum weight at which the weight bar turns red (0.95 = 95 percent). Never lower than the warning level.' .. APPLY_OPEN,
+    description = 'Fraction of the maximum weight at which the weight bar turns red (0.95 = 95 percent). Never lower than the warning level.'
+        .. APPLY_OPEN,
     min = 0.01,
     max = 1,
     step = 0.01,
@@ -223,11 +238,15 @@ trunkCargo.models = K.map(trunkCargo.models, K.string('', { minLength = 1 }), {
     advanced = true,
 })
 
-trunkCargo.bounds = K.map(trunkCargo.bounds, K.object({
-    min = K.vector3({ x = -1.0, y = -1.0, z = 0.0 }, { label = 'Box minimum corner' }),
-    max = K.vector3({ x = 1.0, y = 1.0, z = 1.0 }, { label = 'Box maximum corner' }),
-}), {
-    label = 'Cargo box by vehicle model',
-    description = 'Maps a vehicle spawn name to the box (in the vehicle model space) where cargo is placed, to calibrate custom vehicles. Restart the resource after changing it.',
-    advanced = true,
-})
+trunkCargo.bounds = K.map(
+    trunkCargo.bounds,
+    K.object({
+        min = K.vector3({ x = -1.0, y = -1.0, z = 0.0 }, { label = 'Box minimum corner' }),
+        max = K.vector3({ x = 1.0, y = 1.0, z = 1.0 }, { label = 'Box maximum corner' }),
+    }),
+    {
+        label = 'Cargo box by vehicle model',
+        description = 'Maps a vehicle spawn name to the box (in the vehicle model space) where cargo is placed, to calibrate custom vehicles. Restart the resource after changing it.',
+        advanced = true,
+    }
+)

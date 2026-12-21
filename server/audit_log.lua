@@ -1,10 +1,8 @@
 -- Item-creation audit log.
---
 -- Purpose: tell admins WHICH script created WHICH items, so duplication and
 -- badly written scripts can be found. Every place an item is created (never a
 -- transfer between inventories) goes through `internal.auditAdd` (server.lua),
 -- which calls `auditLog.record`; server/admin_tools.lua serves the /invaudit viewer from `auditLog.query`.
---
 -- Design rules:
 --   * Recording never waits on SQL. Entries go to an in-memory ring and a
 --     queue; a background tick writes the queue in batches (flushSeconds, or as
@@ -351,7 +349,11 @@ function auditLog.flush()
             -- Leave the rows queued (they are still at the front) and retry later.
             if now() - lastSinkWarn >= 60 then
                 lastSinkWarn = now()
-                Kora.logging.warn('audit.flush_failed', 'Audit rows could not be written', { error = tostring(err), queued = #queue })
+                Kora.logging.warn(
+                    'audit.flush_failed',
+                    'Audit rows could not be written',
+                    { error = tostring(err), queued = #queue }
+                )
             end
             break
         end
@@ -402,7 +404,11 @@ function auditLog.prune()
                 -- The persistenceReady handler prunes once it does, so nothing is lost.
                 Kora.logging.info('audit.prune_deferred', 'Audit prune deferred until persistence is ready')
             elseif not ok or result == nil then
-                Kora.logging.warn('audit.prune_failed', 'Audit prune failed', { error = tostring(ok and err or result) })
+                Kora.logging.warn(
+                    'audit.prune_failed',
+                    'Audit prune failed',
+                    { error = tostring(ok and err or result) }
+                )
             end
         end
     end
@@ -526,8 +532,11 @@ function auditLog.query(raw)
     local filter = auditLog.normaliseFilter(raw)
     local result = { page = filter.page, pageSize = PAGE_SIZE, filter = filter, rows = {}, hasMore = false }
     local persistence = inventory.persistence
-    local ready = persisting() and persistence and persistence.auditQuery
-        and persistence.getStatus and persistence.getStatus().ready
+    local ready = persisting()
+        and persistence
+        and persistence.auditQuery
+        and persistence.getStatus
+        and persistence.getStatus().ready
     if ready then
         auditLog.flush()
         local rows, more = persistence.auditQuery(filter, PAGE_SIZE, filter.page * PAGE_SIZE)
@@ -537,7 +546,11 @@ function auditLog.query(raw)
             result.summary = summary or { resources = {}, items = {} }
             return result
         end
-        Kora.logging.warn('audit.query_failed', 'Audit query failed; showing recent in-memory entries', { error = tostring(more) })
+        Kora.logging.warn(
+            'audit.query_failed',
+            'Audit query failed; showing recent in-memory entries',
+            { error = tostring(more) }
+        )
     end
     result.source = 'memory'
     local skipped = filter.page * PAGE_SIZE
@@ -581,8 +594,14 @@ function auditLog.printSummary(raw)
     for index = 1, math.min(#result.rows, 10) do
         local row = result.rows[index]
         Kora.logging.info('audit.entry', 'Audit entry', {
-            at = row.at, action = row.action, citizenid = row.citizenid, source = row.source,
-            item = row.item, amount = row.amount, resource = row.resource, inventory = row.inventory,
+            at = row.at,
+            action = row.action,
+            citizenid = row.citizenid,
+            source = row.source,
+            item = row.item,
+            amount = row.amount,
+            resource = row.resource,
+            inventory = row.inventory,
             reason = row.reason,
         })
     end

@@ -1,12 +1,10 @@
 -- Sort and stack-all planning: a PURE function over a slot table.
---
 -- Nothing here touches an inventory. `plan` takes the current items and returns
 -- a brand new slot table; server.lua then commits that table in one write under
 -- the inventory lock (a single kora_core setPath for a player, an in-place swap
 -- for a secondary inventory). Keeping the planning pure is what lets
 -- .workspace/test/smoke/organize.lua prove, without FXServer, that an organize can never
 -- create or destroy an item.
---
 -- Rules
 --   stack  merge every stackable stack of the same name AND identical metadata
 --          (the very rule a drag-drop uses: KoraInventory.canStack) into the
@@ -17,7 +15,6 @@
 --          name, then original slot, so equal items keep their order. Items
 --          close up to the lowest free slots, so no gaps are left after the
 --          hotbar.
---
 -- With `keepSlots = N` slots 1..N are never moved or emptied. They are the
 -- lowest slots, so a stack there is only ever a merge TARGET (it can only
 -- grow), which keeps hotbar bindings and visible weapon carry exactly as they
@@ -136,7 +133,9 @@ local function collect(items, slots)
         end
         list[#list + 1] = { slot = slot, item = deepCopy(item) }
     end
-    table.sort(list, function(a, b) return a.slot < b.slot end)
+    table.sort(list, function(a, b)
+        return a.slot < b.slot
+    end)
     return list
 end
 
@@ -276,17 +275,27 @@ function organize.plan(items, slots, mode, opts)
             end
         end
         table.sort(movable, function(a, b)
-            if a.rank ~= b.rank then return a.rank < b.rank end
-            if a.label ~= b.label then return a.label < b.label end
-            if a.sortName ~= b.sortName then return a.sortName < b.sortName end
+            if a.rank ~= b.rank then
+                return a.rank < b.rank
+            end
+            if a.label ~= b.label then
+                return a.label < b.label
+            end
+            if a.sortName ~= b.sortName then
+                return a.sortName < b.sortName
+            end
             return a.slot < b.slot
         end)
         for index, entry in ipairs(movable) do
             entry.slot = keep + index
         end
         list = {}
-        for _, entry in ipairs(fixed) do list[#list + 1] = entry end
-        for _, entry in ipairs(movable) do list[#list + 1] = entry end
+        for _, entry in ipairs(fixed) do
+            list[#list + 1] = entry
+        end
+        for _, entry in ipairs(movable) do
+            list[#list + 1] = entry
+        end
     end
 
     -- Build the result and prove nothing was created, destroyed or doubled.

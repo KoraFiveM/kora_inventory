@@ -28,14 +28,28 @@ end
 ---the blip, one warning is printed and the blip is retried without a category.
 function inventory.createShopBlip(optionName, coords, options)
     local ok, blip = pcall(Kora.blips.create, coords, options)
-    if ok then return blip end
-    Kora.logging.warn('blips.category_rejected', 'Blip category rejected; creating the blip without a category', { option = optionName, category = tostring(options.category), error = tostring(blip) })
+    if ok then
+        return blip
+    end
+    Kora.logging.warn(
+        'blips.category_rejected',
+        'Blip category rejected; creating the blip without a category',
+        { option = optionName, category = tostring(options.category), error = tostring(blip) }
+    )
     local fallback = {}
-    for key, value in pairs(options) do fallback[key] = value end
+    for key, value in pairs(options) do
+        fallback[key] = value
+    end
     fallback.category = nil
     ok, blip = pcall(Kora.blips.create, coords, fallback)
-    if ok then return blip end
-    Kora.logging.warn('blips.create_failed', 'Could not create the blip at all', { option = optionName, error = tostring(blip) })
+    if ok then
+        return blip
+    end
+    Kora.logging.warn(
+        'blips.create_failed',
+        'Could not create the blip at all',
+        { option = optionName, error = tostring(blip) }
+    )
     return nil
 end
 
@@ -90,7 +104,11 @@ function inventory.shopLocationBlips(shop, optionName, buildOptions, describe)
     end
 
     for _, location in ipairs(shop.locations or {}) do
-        local blip = inventory.createShopBlip(optionName, { x = location.x, y = location.y, z = location.z }, buildOptions(location))
+        local blip = inventory.createShopBlip(
+            optionName,
+            { x = location.x, y = location.y, z = location.z },
+            buildOptions(location)
+        )
         if blip and not shop.blip.info then
             Kora.blips.setInfo(blip, describe(location))
         end
@@ -242,9 +260,15 @@ function inventory.effectiveItem(item, definition)
         image = type(metadata.image) == 'string' and metadata.image or item.image or definition.image,
         imageUrl = imageUrl,
         -- `nil` rather than truthiness is intentional: zero-weight items are valid.
-        weight = type(metadata.weight) == 'number' and metadata.weight >= 0 and metadata.weight < math.huge and metadata.weight
-            or (item.weight ~= nil and item.weight or definition.weight) or 0,
-        description = type(metadata.description) == 'string' and metadata.description or item.description or definition.description,
+        weight = type(metadata.weight) == 'number'
+                and metadata.weight >= 0
+                and metadata.weight < math.huge
+                and metadata.weight
+            or (item.weight ~= nil and item.weight or definition.weight)
+            or 0,
+        description = type(metadata.description) == 'string' and metadata.description
+            or item.description
+            or definition.description,
     }
 end
 
@@ -299,10 +323,7 @@ function inventory.stackSlot(items, item)
     end
     local best
     for slot, current in pairs(items or {}) do
-        if
-            inventory.canStack(current, item)
-            and (not best or slot < best)
-        then
+        if inventory.canStack(current, item) and (not best or slot < best) then
             best = slot
         end
     end
@@ -378,8 +399,12 @@ function inventory.fromOxItemDef(name, ox)
     record.image = client.image or ox.image
     record.shouldClose = ox.close ~= false
     record.useable = ox.useable == true
-        or client.export ~= nil or client.event ~= nil or server.export ~= nil
-        or client.status ~= nil or client.anim ~= nil or client.prop ~= nil
+        or client.export ~= nil
+        or client.event ~= nil
+        or server.export ~= nil
+        or client.status ~= nil
+        or client.anim ~= nil
+        or client.prop ~= nil
         or ox.consume ~= nil
     return record
 end

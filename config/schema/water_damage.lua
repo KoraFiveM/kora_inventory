@@ -1,5 +1,7 @@
 -- /config editor schema for water damage to electronics (Config.kora_inventory.waterDamage).
-if not (Kora and Kora.config and Kora.config.adopt) then return end
+if not (Kora and Kora.config and Kora.config.adopt) then
+    return
+end
 local cfg = Config.kora_inventory.waterDamage
 
 cfg.enabled = Kora.config.boolean(cfg.enabled, {
@@ -15,15 +17,18 @@ cfg.swimSeconds = Kora.config.integer(cfg.swimSeconds, {
     step = 1,
     live = true,
 })
-cfg.items = Kora.config.map(cfg.items,
+cfg.items = Kora.config.map(
+    cfg.items,
     Kora.config.object({
         chance = Kora.config.number(1.0, { min = 0, max = 1, step = 0.05, label = 'Chance per report' }),
-    }), {
+    }),
+    {
         scope = 'server',
         live = true,
         label = 'Items damaged by water',
         description = 'Maps an item name to the chance (0 to 1) that one carried stack of it is damaged each time the player reports swimming. Applies on the next swim report.',
-    })
+    }
+)
 cfg.mode = Kora.config.enum(cfg.mode, {
     options = {
         { value = 'flag', label = 'Mark as water damaged (cannot be used until repaired)' },

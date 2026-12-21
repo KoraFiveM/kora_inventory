@@ -64,7 +64,10 @@ KoraInventorySchema = {
         },
         primary = { 'id' },
         indexes = {
-            { name = 'idx_kora_inventory_audit_inventory', columns = { 'inventory_type', 'inventory_id', 'created_at' } },
+            {
+                name = 'idx_kora_inventory_audit_inventory',
+                columns = { 'inventory_type', 'inventory_id', 'created_at' },
+            },
             { name = 'idx_kora_inventory_audit_action', columns = { 'action', 'created_at' } },
             { name = 'idx_kora_inventory_audit_created', columns = { 'created_at' } },
             { name = 'idx_kora_inventory_audit_item', columns = { 'item', 'created_at' } },

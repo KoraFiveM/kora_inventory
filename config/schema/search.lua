@@ -1,6 +1,8 @@
 -- /config editor schema for what a searcher sees and may open in another
 -- player's inventory (Config.kora_inventory.search).
-if not (Kora and Kora.config and Kora.config.adopt) then return end
+if not (Kora and Kora.config and Kora.config.adopt) then
+    return
+end
 local cfg = Config.kora_inventory.search
 
 cfg.hideContainerContents = Kora.config.boolean(cfg.hideContainerContents, {

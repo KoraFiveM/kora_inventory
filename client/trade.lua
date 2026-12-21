@@ -19,7 +19,11 @@ local function enabled()
 end
 
 local function notify(message, kind)
-    Kora.bridge.sendNotify({ title = KoraInventory.text('inventory.trade_title', 'Trade'), message = message, type = kind or 'info' })
+    Kora.bridge.sendNotify({
+        title = KoraInventory.text('inventory.trade_title', 'Trade'),
+        message = message,
+        type = kind or 'info',
+    })
 end
 
 local function send(action, data)
@@ -100,7 +104,11 @@ RegisterNetEvent('kora_inventory:client:tradeInvite', function(id, timeoutMs)
         local current = prompt
         local ok, result = pcall(Kora.nui.openAlert, {
             title = KoraInventory.text('inventory.trade_invite_title', 'Trade request'),
-            message = KoraInventory.text('inventory.trade_invite_message', 'A nearby player wants to trade with you. You have %{seconds} seconds to answer.', { seconds = seconds }),
+            message = KoraInventory.text(
+                'inventory.trade_invite_message',
+                'A nearby player wants to trade with you. You have %{seconds} seconds to answer.',
+                { seconds = seconds }
+            ),
             confirmLabel = KoraInventory.text('inventory.trade_accept', 'Trade'),
             cancelLabel = KoraInventory.text('inventory.trade_decline', 'Decline'),
         })
@@ -143,7 +151,10 @@ RegisterNetEvent('kora_inventory:client:tradeEnded', function(id, reason, comple
     if activeId == id then
         activeId = nil
     end
-    send('kora_inventory:nui:tradeEnded', { id = id, reason = tostring(reason or 'cancelled'), completed = completed == true })
+    send(
+        'kora_inventory:nui:tradeEnded',
+        { id = id, reason = tostring(reason or 'cancelled'), completed = completed == true }
+    )
 end)
 
 -- The page's Trade button (client.lua forwards the 'tradeRequest' intent here).

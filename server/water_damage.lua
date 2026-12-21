@@ -1,5 +1,4 @@
 -- Water damage for electronics (Config.kora_inventory.waterDamage, off by default).
---
 -- The client only ever says "my player has been swimming" (payload-free net
 -- event). Everything else is decided here: whether the feature is on, whether
 -- the report is rate limited, which of THAT player's own pocket items are
@@ -13,7 +12,9 @@ local waterDamage = {}
 -- One accepted report per player every 10 s, whatever the client sends.
 local RATE_LIMIT_MS = 10000
 local lastReport = {}
-local random = function() return math.random() end
+local random = function()
+    return math.random()
+end
 
 local function settings()
     local cfg = Config.kora_inventory.waterDamage
@@ -29,7 +30,9 @@ local function lower(value)
 end
 
 local function substitute(text, vars)
-    return (tostring(text):gsub('%%{(%w+)}', function(name) return tostring(vars[name] or '') end))
+    return (tostring(text):gsub('%%{(%w+)}', function(name)
+        return tostring(vars[name] or '')
+    end))
 end
 
 local function say(src, key, fallback, vars, kind)
@@ -87,7 +90,9 @@ end
 
 ---Override the RNG (tests only). It must return a number in [0, 1).
 function waterDamage.setRandom(fn)
-    random = type(fn) == 'function' and fn or function() return math.random() end
+    random = type(fn) == 'function' and fn or function()
+        return math.random()
+    end
 end
 
 ---Forget a player's rate limit (disconnect, tests).
@@ -129,7 +134,8 @@ function waterDamage.decorate(item, metadata)
         item.waterDamaged = true
         rows[#rows + 1] = {
             key = 'waterDamaged',
-            label = KoraInventory.text and KoraInventory.text('inventory.water_damaged_label', 'Condition') or 'Condition',
+            label = KoraInventory.text and KoraInventory.text('inventory.water_damaged_label', 'Condition')
+                or 'Condition',
             value = KoraInventory.text and KoraInventory.text('inventory.water_damaged_value', 'Water damaged')
                 or 'Water damaged',
         }
@@ -163,7 +169,8 @@ local function rollItems(src)
     for _, slot in ipairs(sortedSlots(inv.items)) do
         local item = inv.items[slot]
         local chance = chanceFor(item.name)
-        local alreadyFlagged = mode == 'flag' and type(item.info or item.metadata) == 'table'
+        local alreadyFlagged = mode == 'flag'
+            and type(item.info or item.metadata) == 'table'
             and (item.info or item.metadata).waterDamaged == true
         -- chance 0 never rolls; chance 1 always damages.
         if chance and chance > 0 and not alreadyFlagged and random() < chance then
@@ -179,12 +186,25 @@ local function rollItems(src)
                 if removed then
                     ok = inventoryApi.addTo(playerKey, into, amount, slot, {}, 'water-damage')
                     if ok and inventoryApi.auditAdd then
-                        inventoryApi.auditAdd('water', src, playerKey, into, amount, 'water-damage:' .. tostring(removedItem and removedItem.name or item.name))
+                        inventoryApi.auditAdd(
+                            'water',
+                            src,
+                            playerKey,
+                            into,
+                            amount,
+                            'water-damage:' .. tostring(removedItem and removedItem.name or item.name)
+                        )
                     end
                     if not ok then
                         -- Could not place the replacement: put the original back.
-                        inventoryApi.addTo(playerKey, removedItem.name, amount, slot, removedItem.info or removedItem.metadata,
-                            'water-damage-rollback')
+                        inventoryApi.addTo(
+                            playerKey,
+                            removedItem.name,
+                            amount,
+                            slot,
+                            removedItem.info or removedItem.metadata,
+                            'water-damage-rollback'
+                        )
                     end
                 end
             end
@@ -226,7 +246,12 @@ function waterDamage.report(src)
     end
     for _, outcome in ipairs(outcomes) do
         if outcome.mode == 'flag' then
-            say(src, 'inventory.water_damaged_item', 'Your %{item} got wet and stopped working.', { item = outcome.label })
+            say(
+                src,
+                'inventory.water_damaged_item',
+                'Your %{item} got wet and stopped working.',
+                { item = outcome.label }
+            )
         else
             say(src, 'inventory.water_ruined_item', 'Your %{item} was ruined by the water.', { item = outcome.label })
         end

@@ -1,14 +1,14 @@
 -- ox_inventory client provider surface. All state is read from kora_core's
 -- replicated mirror or kora_inventory's server-issued session; no browser state
 -- is ever treated as inventory authority.
---
 -- Behaviour is matched against ox_inventory's own src/modules/inventory/
 -- client.lua, src/modules/interface/client.lua, src/modules/items/client.lua
 -- and src/modules/utils/client.lua at the pinned upstream commit. Where a call
 -- has no backing subsystem here it stays a no-op and SAYS SO in a comment -- a
 -- stub that swallows its arguments while looking implemented is exactly how
 -- the inverted Search mode and the missing `strict` argument below survived.
-local inventoryApi = assert(KoraInventory and KoraInventory.clientApi, 'kora_inventory client transport must load first')
+local inventoryApi =
+    assert(KoraInventory and KoraInventory.clientApi, 'kora_inventory client transport must load first')
 
 local function playerData()
     return exports.kora_core:getPlayerData() or {}

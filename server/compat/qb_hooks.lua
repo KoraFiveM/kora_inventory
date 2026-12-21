@@ -1,5 +1,4 @@
 -- qb-inventory 2.x AddHook / RemoveHook / AddListener / RemoveListener.
---
 -- Upstream keeps one hook list and one listener list per event and calls them
 -- as `callback(subtype, data)`: a hook runs before the action and cancels it by
 -- returning false, a listener runs afterwards. Here the registry is the same,
@@ -11,7 +10,6 @@
 -- ItemAdded and ItemRemoved belong to the AddItem/RemoveItem compat wrappers in
 -- qb.lua, which call trigger()/notify() directly, as upstream does; internal
 -- moves never raise them.
---
 -- The callbacks are trusted server callbacks registered by other resources and
 -- are pcall'd. The payloads are detached copies, so a hook can veto an action
 -- but cannot reach live inventory state.
@@ -109,8 +107,7 @@ local translators = {}
 function translators.swapItems(payload)
     local src = payload.source
     if payload.toInventory == 'newdrop' then
-        payload.qbItem = payload.qbItem
-            or heldItem(payload.fromKey, slotNumber(payload.fromSlot), payload.count)
+        payload.qbItem = payload.qbItem or heldItem(payload.fromKey, slotNumber(payload.fromSlot), payload.count)
         if not payload.qbItem then
             return nil
         end
@@ -118,25 +115,29 @@ function translators.swapItems(payload)
             local ped = GetPlayerPed(src)
             payload.koraCoords = ped and GetEntityCoords(ped) or nil
         end
-        return 'ItemDropped', payload.qbItem.type, {
-            source = src,
-            sourceInventory = snapshot(payload.fromKey),
-            coords = payload.koraCoords,
-            item = payload.qbItem,
-            amount = payload.count,
-        }
+        return 'ItemDropped',
+            payload.qbItem.type,
+            {
+                source = src,
+                sourceInventory = snapshot(payload.fromKey),
+                coords = payload.koraCoords,
+                item = payload.qbItem,
+                amount = payload.count,
+            }
     end
     if payload.action == 'give' then
-        return 'ItemMoved', 'given', {
-            fromType = 'player',
-            toType = 'player',
-            fromInventory = snapshot(payload.fromKey),
-            toInventory = snapshot(payload.toKey),
-            fromId = src,
-            toId = payload.toInventory,
-            fromSlot = slotNumber(payload.fromSlot),
-            amount = payload.count,
-        }
+        return 'ItemMoved',
+            'given',
+            {
+                fromType = 'player',
+                toType = 'player',
+                fromInventory = snapshot(payload.fromKey),
+                toInventory = snapshot(payload.toKey),
+                fromId = src,
+                toId = payload.toInventory,
+                fromSlot = slotNumber(payload.fromSlot),
+                amount = payload.count,
+            }
     end
     local from, to = internal.getInventory(payload.fromKey), internal.getInventory(payload.toKey)
     if not from or not to then
@@ -147,17 +148,19 @@ function translators.swapItems(payload)
         local held = type(payload.fromSlot) == 'table' and tonumber(payload.fromSlot.count) or nil
         moveType = (held and tonumber(payload.count) and payload.count < held) and 'split' or 'moved'
     end
-    return 'ItemMoved', moveType, {
-        fromType = inventoryType(from),
-        toType = inventoryType(to),
-        fromInventory = snapshot(payload.fromKey),
-        toInventory = snapshot(payload.toKey),
-        fromId = inventoryId(from),
-        toId = inventoryId(to),
-        fromSlot = slotNumber(payload.fromSlot),
-        toSlot = slotNumber(payload.toSlot),
-        amount = payload.count,
-    }
+    return 'ItemMoved',
+        moveType,
+        {
+            fromType = inventoryType(from),
+            toType = inventoryType(to),
+            fromInventory = snapshot(payload.fromKey),
+            toInventory = snapshot(payload.toKey),
+            fromId = inventoryId(from),
+            toId = inventoryId(to),
+            fromSlot = slotNumber(payload.fromSlot),
+            toSlot = slotNumber(payload.toSlot),
+            amount = payload.count,
+        }
 end
 
 function translators.usingItem(payload)
@@ -166,11 +169,13 @@ function translators.usingItem(payload)
         return nil
     end
     payload.qbItem = item
-    return 'ItemUsed', item.type, {
-        source = payload.source,
-        sourceInventory = snapshot(payload.inventoryKey),
-        item = item,
-    }
+    return 'ItemUsed',
+        item.type,
+        {
+            source = payload.source,
+            sourceInventory = snapshot(payload.inventoryKey),
+            item = item,
+        }
 end
 
 function translators.buyItem(payload)
@@ -183,14 +188,16 @@ function translators.buyItem(payload)
         return nil
     end
     local kind = shopType(shop)
-    return 'ItemBought', kind, {
-        shopType = kind,
-        shop = shopRecord(shop),
-        toId = payload.source,
-        item = internal.copy(stocked),
-        amount = payload.count,
-        totalPrice = payload.totalPrice,
-    }
+    return 'ItemBought',
+        kind,
+        {
+            shopType = kind,
+            shop = shopRecord(shop),
+            toId = payload.source,
+            item = internal.copy(stocked),
+            amount = payload.count,
+            totalPrice = payload.totalPrice,
+        }
 end
 
 function translators.openInventory(payload)
@@ -198,12 +205,14 @@ function translators.openInventory(payload)
     if not inv then
         return nil
     end
-    return 'InventoryOpened', inventoryType(inv), {
-        source = payload.source,
-        sourceInventory = snapshot(internal.playerKey(payload.source)),
-        inventoryId = inventoryId(inv),
-        inventory = snapshot(payload.inventoryKey),
-    }
+    return 'InventoryOpened',
+        inventoryType(inv),
+        {
+            source = payload.source,
+            sourceInventory = snapshot(internal.playerKey(payload.source)),
+            inventoryId = inventoryId(inv),
+            inventory = snapshot(payload.inventoryKey),
+        }
 end
 
 function translators.openShop(payload)
@@ -211,11 +220,13 @@ function translators.openShop(payload)
     if not shop then
         return nil
     end
-    return 'ShopOpened', shopType(shop), {
-        source = payload.source,
-        sourceInventory = snapshot(internal.playerKey(payload.source)),
-        shop = shopRecord(shop),
-    }
+    return 'ShopOpened',
+        shopType(shop),
+        {
+            source = payload.source,
+            sourceInventory = snapshot(internal.playerKey(payload.source)),
+            shop = shopRecord(shop),
+        }
 end
 
 local engineEvents = {
@@ -310,7 +321,11 @@ local function add(field, eventName, callback)
         return nil
     end
     if not event then
-        Kora.logging.warn('qb_hooks.invalid_event', 'qb-inventory hook: invalid event', { eventName = tostring(eventName) })
+        Kora.logging.warn(
+            'qb_hooks.invalid_event',
+            'qb-inventory hook: invalid event',
+            { eventName = tostring(eventName) }
+        )
         return nil
     end
     if not inventory.isCallable(callback) then

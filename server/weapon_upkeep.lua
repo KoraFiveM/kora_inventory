@@ -1,5 +1,4 @@
 -- Weapon upkeep: jams, repair kits, cleaning and repair counters.
---
 -- Everything here acts on the weapon the SERVER already knows the player has
 -- drawn (weaponcarry's `equipped` record, read through
 -- KoraInventory.weaponCarry.equippedWeapon), exactly like the ammunition loader
@@ -8,7 +7,6 @@
 -- free "clear my jam" intent and a counter INDEX (a position in the owner's
 -- own config list, re-checked against the player's server-side position and
 -- routing bucket before anything is charged).
---
 -- All settings are read from Config at call time, so /config changes apply
 -- without a restart (the kit item names are the one exception: a built-in
 -- use handler is registered per name when the item registry loads or changes).
@@ -189,7 +187,10 @@ local function sameWeapon(left, right)
 end
 
 local function durabilityOf(state)
-    return number(state.durability, number(state.quality, number(weaponsConfig().defaultDurability, DURABILITY_CEILING)))
+    return number(
+        state.durability,
+        number(state.quality, number(weaponsConfig().defaultDurability, DURABILITY_CEILING))
+    )
 end
 
 -- Players with an upkeep action (clear / kit / clean / counter) in flight.
@@ -412,8 +413,13 @@ local function upkeepUseable(src, item)
         if not saved then
             return false, saveErr
         end
-        local removed, removeErr = api.removeItem(src, item.name, 1, item.slot,
-            kind == 'kit' and 'used weapon repair kit' or 'used weapon cleaning kit')
+        local removed, removeErr = api.removeItem(
+            src,
+            item.name,
+            1,
+            item.slot,
+            kind == 'kit' and 'used weapon repair kit' or 'used weapon cleaning kit'
+        )
         if not removed then
             -- Nothing was charged, so undo the repair.
             inventory.weapons.setState(src, after.slot, before)
@@ -424,9 +430,13 @@ local function upkeepUseable(src, item)
             nowJammed = false
         end
         tellClient(src, after.slot, nowJammed)
-        notify(src, kind == 'kit' and 'inventory.weapon_repaired_kit' or 'inventory.weapon_cleaned',
+        notify(
+            src,
+            kind == 'kit' and 'inventory.weapon_repaired_kit' or 'inventory.weapon_cleaned',
             kind == 'kit' and 'Weapon repaired to %{durability}%.' or 'Weapon cleaned (%{durability}%).',
-            { durability = math.floor(changes.durability + 0.5) }, 'success')
+            { durability = math.floor(changes.durability + 0.5) },
+            'success'
+        )
         return true
     end)
     if not used then
@@ -521,13 +531,14 @@ function upkeep.quoteRepair(src, counterIndex)
     end
     quotes[src] = { index = plan.index, price = plan.price, expires = GetGameTimer() + QUOTE_TTL }
     local def = internal.itemDef(plan.holding.name)
-    return true, {
-        price = plan.price,
-        account = plan.account,
-        durability = math.floor(plan.current + 0.5),
-        max = plan.max,
-        weapon = def and (def.label or def.name) or plan.holding.name,
-    }
+    return true,
+        {
+            price = plan.price,
+            account = plan.account,
+            durability = math.floor(plan.current + 0.5),
+            max = plan.max,
+            weapon = def and (def.label or def.name) or plan.holding.name,
+        }
 end
 
 ---Charge for and perform a counter repair of the weapon the player has drawn.
@@ -562,10 +573,12 @@ function upkeep.repairWeaponAt(src, counterIndex, expectedPrice)
         })
         if not saved then
             if price > 0 then
-                local refunded = exports.kora_core:addMoney(src, account, price, 'kora_inventory-weapon-repair-refund', true)
+                local refunded =
+                    exports.kora_core:addMoney(src, account, price, 'kora_inventory-weapon-repair-refund', true)
                 if not refunded then
                     Kora.logging.error('weapon.repair_refund_failed', 'Weapon repair refund failed', {
-                        playerId = src, price = price,
+                        playerId = src,
+                        price = price,
                     })
                 end
             end
@@ -600,8 +613,13 @@ RegisterNetEvent('kora_inventory:server:repairConfirm', function(counterIndex)
     end
     local ok, result = upkeep.repairWeaponAt(src, quote.index, quote.price)
     if ok then
-        notify(src, 'inventory.weapon_repaired_counter', 'Weapon repaired for $%{price}.',
-            { price = result.price }, 'success')
+        notify(
+            src,
+            'inventory.weapon_repaired_counter',
+            'Weapon repaired for $%{price}.',
+            { price = result.price },
+            'success'
+        )
     else
         notify(src, 'inventory.weapon_repair_failed', 'Repair failed: %{reason}', { reason = tostring(result) })
     end

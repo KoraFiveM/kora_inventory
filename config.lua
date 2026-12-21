@@ -98,7 +98,6 @@ Config.kora_inventory = {
     -- number keys to exactly this range, and weaponCarry's 'hotbar'
     -- visibility mode treats exactly this range as "openly carried", so the
     -- two can never drift apart into two different meanings of "hotbar".
-    --
     -- This is on by default: keys 1..hotbarSlots are bound as the rebindable
     -- keybinds `kora_inventory:hotbar1`..`kora_inventory:hotbarN` (Settings > Key
     -- Bindings > FiveM). There is no always-on bar on the HUD while the
@@ -139,7 +138,6 @@ Config.kora_inventory = {
     -- (rebindable keybinds `kora_inventory:quick_<id>`, Settings > Key
     -- Bindings > FiveM). Nothing is stored on the server; pins (see below) are
     -- a per-character preference kept on the player's own machine.
-    --
     -- Each slot picks its item in this order: the item the player pinned to it
     -- from the UI, then (weapon slots) the weapon currently drawn, then the
     -- lowest-numbered matching slot. A weapon taken by one weapon quick slot is
@@ -177,9 +175,9 @@ Config.kora_inventory = {
         --           own R reload would clash, so nothing is bound by default.
         slots = {
             { id = 'weapon', label = 'Weapon', accepts = { type = 'weapon' }, key = '' },
-            { id = 'ammo',   label = 'Ammo',   linkedTo = 'weapon', key = '' },
-            { id = 'phone',  label = 'Phone',  accepts = { names = { 'phone', 'iphone', 'samsungphone' } }, key = '' },
-            { id = 'radio',  label = 'Radio',  accepts = { names = { 'radio' } }, key = '' },
+            { id = 'ammo', label = 'Ammo', linkedTo = 'weapon', key = '' },
+            { id = 'phone', label = 'Phone', accepts = { names = { 'phone', 'iphone', 'samsungphone' } }, key = '' },
+            { id = 'radio', label = 'Radio', accepts = { names = { 'radio' } }, key = '' },
             -- { id = 'sidearm', label = 'Sidearm', accepts = { type = 'weapon', weapontype = 'Pistol' }, key = '' },
         },
     },
@@ -237,7 +235,7 @@ Config.kora_inventory = {
     -- open inventory is closed the moment the bag turns true. Independent of
     -- blockWhileBusy. The name is read once at resource start. Set false or "" to
     -- ignore the bag.
-    uiBlockBag = "koraUiBlocked",
+    uiBlockBag = 'koraUiBlocked',
     -- Safety timeout (ms): a slot stays locked at most this long if a useable
     -- handler never returns. It is cleared as soon as the handler finishes,
     -- errors, or the player disconnects.
@@ -343,7 +341,6 @@ Config.kora_inventory = {
 
     -- A dropped item leaves a real bag on the floor to walk up to, rather than
     -- an invisible interaction point.
-    --
     -- The prop is PRESENTATION ONLY and lives entirely on each client: it is a
     -- local, non-networked object, it carries no inventory identity, and
     -- interacting with it opens the drop by the id the server broadcast --
@@ -781,11 +778,43 @@ Config.kora_inventory = {
         -- Models whose boot is at the FRONT (rear/mid-engine cars). Everything
         -- else uses the rear boot. Spawn names, case-insensitive.
         frontBootModels = {
-            'adder', 'autarch', 'cyclone', 'deveste', 'emerus', 'entity2', 'entityxf',
-            'furia', 'gp1', 'ignus', 'italigtb', 'italigtb2', 'krieger', 'le7b',
-            'nero', 'nero2', 'osiris', 'penetrator', 'pfister811', 'prototipo', 'reaper',
-            's80', 'sc1', 'sheava', 'taipan', 'tempesta', 'tezeract', 'thrax', 'tigon',
-            'turismor', 'tyrant', 'vacca', 'vagner', 'visione', 'voltic', 'xa21', 'zentorno',
+            'adder',
+            'autarch',
+            'cyclone',
+            'deveste',
+            'emerus',
+            'entity2',
+            'entityxf',
+            'furia',
+            'gp1',
+            'ignus',
+            'italigtb',
+            'italigtb2',
+            'krieger',
+            'le7b',
+            'nero',
+            'nero2',
+            'osiris',
+            'penetrator',
+            'pfister811',
+            'prototipo',
+            'reaper',
+            's80',
+            'sc1',
+            'sheava',
+            'taipan',
+            'tempesta',
+            'tezeract',
+            'thrax',
+            'tigon',
+            'turismor',
+            'tyrant',
+            'vacca',
+            'vagner',
+            'visione',
+            'voltic',
+            'xa21',
+            'zentorno',
         },
         -- GTA vehicle classes that have no boot to stand at (8 motorcycles,
         -- 13 cycles, 21 trains). The inventory key ignores them on foot.
@@ -850,7 +879,6 @@ Config.kora_inventory = {
             -- Default deny. This callback is trusted server code and receives
             -- (source, action, context). Return true to grant; false, reason
             -- to deny. It must enforce job/ACE/restraint/consent policy.
-            --
             -- Supplied by kora_police (resources/[test]/kora_police) per its own
             -- design doc: "kora_police only supplies the access-policy callback
             -- and the UI wiring" for the evidence/confiscation system already
@@ -927,8 +955,8 @@ Config.kora_inventory = {
         -- computed from kora_core's definitions and the weapon's own metadata.
         ammoInfo = {
             enabled = true,
-            where = 'both',        -- 'inspector' | 'menu' | 'both' (hint for the UI)
-            showLoaded = true,     -- include the rounds currently loaded in the weapon
+            where = 'both', -- 'inspector' | 'menu' | 'both' (hint for the UI)
+            showLoaded = true, -- include the rounds currently loaded in the weapon
             showCompatible = true, -- ammo items list the weapons they fit
         },
         -- Wear is applied by the SERVER for every accepted round fired.
@@ -962,10 +990,10 @@ Config.kora_inventory = {
         -- `excluded` ([weapon_name] = true) never jam. Off by default.
         jams = {
             enabled = false,
-            baseChance = 0.002,         -- per accepted shot at full durability (0.002 = 0.2%)
+            baseChance = 0.002, -- per accepted shot at full durability (0.002 = 0.2%)
             lowDurabilityChance = 0.03, -- per accepted shot at/below `lowDurabilityBelow`
-            lowDurabilityBelow = 30,    -- durability percent where the chance tops out
-            clearTime = 1500,           -- ms of progress bar to clear a jam
+            lowDurabilityBelow = 30, -- durability percent where the chance tops out
+            clearTime = 1500, -- ms of progress bar to clear a jam
             excluded = {
                 -- weapon_revolver = true,
             },
@@ -1012,7 +1040,6 @@ Config.kora_inventory = {
     -- Visible weapon carry. A weapon a player owns but is not currently
     -- holding is rendered on their body for every nearby client, and drawing
     -- one takes time and plays an animation instead of snapping into hand.
-    --
     -- This is presentation and pacing only. It never adds, removes, moves or
     -- reveals an inventory item, the carried list is built by the server from
     -- kora_core-owned PlayerData (never submitted by a browser or a client), and
@@ -1042,7 +1069,6 @@ Config.kora_inventory = {
         concealedDrawTime = 1800,
         -- Played for the duration of the draw/holster. `false` disables the
         -- animation while keeping the timing.
-        --
         -- These two are the FALLBACK, used for anything the per-tier table
         -- below has no entry for.
         drawAnim = { dict = 'reaction@intimidation@cop@unarmed', clip = 'intro', flag = 49 },
@@ -1054,7 +1080,6 @@ Config.kora_inventory = {
         -- back and a pistol coming off the hip are different movements, and
         -- playing the hip draw for both was the single most visible tell that
         -- the animation was decorative.
-        --
         -- A tier absent here falls back to drawAnim/holsterAnim above; set an
         -- entry to `false` to skip the animation for that tier while keeping
         -- its timing.
@@ -1094,11 +1119,9 @@ Config.kora_inventory = {
         -- Attachment positions per tier, taken in order. A weapon that finds
         -- no free position in its tier is not rendered, rather than
         -- stacked on top of one that already is.
-        --
         -- Offsets are plain {x,y,z} tables rather than vec3: config.lua is a
         -- shared script the plain-Lua smoke tests dofile() outside FiveM,
         -- where vec3 does not exist. The client converts them.
-        --
         -- These numbers are the Renewed-Weaponscarry slot table (bone 24817 =
         -- SKEL_Spine3) and are a tuned starting point, not a law -- adjust per
         -- weapon through `weapons` below when a model sits wrong.
@@ -1153,14 +1176,17 @@ if Kora and Kora.config and Kora.config.adopt then
         label = 'Vehicle storage by GTA class',
         description = 'Defines trusted trunk and glovebox capacities for each GTA vehicle class. Numeric keys are GTA class IDs and “default” is the required fallback. Set trunk or glovebox to false to disable that storage type; slot counts and maximum weights are enforced by the server after kora_inventory restarts.',
     })
-    Config.kora_inventory.weapons.components = Kora.config.map(Config.kora_inventory.weapons.components,
-        Kora.config.list({}, Kora.config.string('', { minLength = 1 })), {
+    Config.kora_inventory.weapons.components = Kora.config.map(
+        Config.kora_inventory.weapons.components,
+        Kora.config.list({}, Kora.config.string('', { minLength = 1 })),
+        {
             scope = 'server',
             label = 'Allowed weapon components',
             description = 'Maps each exact weapon item name to the component item names that may be stored in that weapon’s server-owned metadata. A weapon absent from this map, and with no “default” row, accepts no components. Changes apply after kora_inventory restarts.',
-        })
-    Config.kora_inventory.weaponCarry.components = Kora.config.map(Config.kora_inventory.weaponCarry.components,
-        Kora.config.string('', { minLength = 1 }), {
+        }
+    )
+    Config.kora_inventory.weaponCarry.components =
+        Kora.config.map(Config.kora_inventory.weaponCarry.components, Kora.config.string('', { minLength = 1 }), {
             label = 'Visible carried-weapon components',
             description = 'Maps an inventory component item name to the exact GTA component model name rendered on a holstered weapon. Only entries in this allow-list are sent to clients, preventing item metadata from requesting arbitrary native components.',
         })
@@ -1184,11 +1210,12 @@ if Kora and Kora.config and Kora.config.adopt then
         description = 'When on, pressing the inventory key while seated in a vehicle opens its glovebox, and pressing it at the boot of a vehicle opens its trunk. Turn it off if another resource handles vehicle storage; exports can still open it. Applies on the next key press.',
         live = true,
     })
-    Config.kora_inventory.vehicles.gloveboxEnabled = Kora.config.boolean(Config.kora_inventory.vehicles.gloveboxEnabled, {
-        label = 'Glovebox from the inventory key',
-        description = 'Allows the inventory key to open the glovebox while seated. Which vehicle classes have a glovebox and how big it is comes from the storage-by-class table. Applies on the next key press.',
-        live = true,
-    })
+    Config.kora_inventory.vehicles.gloveboxEnabled =
+        Kora.config.boolean(Config.kora_inventory.vehicles.gloveboxEnabled, {
+            label = 'Glovebox from the inventory key',
+            description = 'Allows the inventory key to open the glovebox while seated. Which vehicle classes have a glovebox and how big it is comes from the storage-by-class table. Applies on the next key press.',
+            live = true,
+        })
     Config.kora_inventory.vehicles.trunkEnabled = Kora.config.boolean(Config.kora_inventory.vehicles.trunkEnabled, {
         label = 'Trunk from the inventory key',
         description = 'Allows the inventory key to open the trunk when standing at the boot of a vehicle. Which vehicle classes have a trunk and how big it is comes from the storage-by-class table. Applies on the next key press.',
@@ -1211,11 +1238,12 @@ if Kora and Kora.config and Kora.config.adopt then
         step = 0.5,
         live = true,
     })
-    Config.kora_inventory.vehicles.unknownClassFallback = Kora.config.boolean(Config.kora_inventory.vehicles.unknownClassFallback, {
-        label = 'Default storage for unknown vehicle classes',
-        description = 'When the vehicle class cannot be resolved, use the default row of the storage-by-class table. Disable to refuse trunk and glovebox access for such vehicles.',
-        live = true,
-    })
+    Config.kora_inventory.vehicles.unknownClassFallback =
+        Kora.config.boolean(Config.kora_inventory.vehicles.unknownClassFallback, {
+            label = 'Default storage for unknown vehicle classes',
+            description = 'When the vehicle class cannot be resolved, use the default row of the storage-by-class table. Disable to refuse trunk and glovebox access for such vehicles.',
+            live = true,
+        })
     local doorConfig = Config.kora_inventory.vehicles.doors or {}
     Config.kora_inventory.vehicles.doors = doorConfig
     doorConfig.enabled = Kora.config.boolean(doorConfig.enabled, {
@@ -1265,18 +1293,21 @@ if Kora and Kora.config and Kora.config.adopt then
         scope = 'server',
         live = true,
     })
-    Config.kora_inventory.vehicles.frontBootModels = Kora.config.list(Config.kora_inventory.vehicles.frontBootModels,
-        Kora.config.string('', { minLength = 1 }), {
+    Config.kora_inventory.vehicles.frontBootModels =
+        Kora.config.list(Config.kora_inventory.vehicles.frontBootModels, Kora.config.string('', { minLength = 1 }), {
             label = 'Front-boot vehicle models',
             description = 'Spawn names of rear- or mid-engine cars whose trunk is at the front (for example adder or zentorno). All other cars use the rear boot. Add streamed addon cars here. Applies on the next key press.',
             live = true,
         })
-    Config.kora_inventory.vehicles.bootSkipClasses = Kora.config.list(Config.kora_inventory.vehicles.bootSkipClasses,
-        Kora.config.integer(0, { min = 0, max = 30 }), {
+    Config.kora_inventory.vehicles.bootSkipClasses = Kora.config.list(
+        Config.kora_inventory.vehicles.bootSkipClasses,
+        Kora.config.integer(0, { min = 0, max = 30 }),
+        {
             label = 'Vehicle classes without a boot',
             description = 'GTA vehicle class numbers that the inventory key ignores when standing next to them (default: motorcycles 8, cycles 13, trains 21). Applies on the next key press.',
             live = true,
-        })
+        }
+    )
     Config.kora_inventory.ui.hotbarSeconds = Kora.config.number(Config.kora_inventory.ui.hotbarSeconds, {
         label = 'Hotbar display time (seconds)',
         description = 'How long the on-screen hotbar stays visible after a player presses the show-hotbar key before it disappears again. Set to 0 to disable the key.',

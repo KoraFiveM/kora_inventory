@@ -1,5 +1,4 @@
 -- qb-inventory server export compatibility.
---
 -- This module is deliberately transport-free.  It runs after server.lua and
 -- talks only to KoraInventory.internal, so player item writes continue through
 -- kora_core's PlayerData mutation funnel and secondary changes keep their
@@ -383,7 +382,15 @@ local function removeFromSecondary(identifier, itemName, amount, slot, allowed)
 end
 
 local function addToStash(stashId, itemName, amount, slot, info)
-    return addToSecondary(stashId, itemName, amount, tonumber(slot) or nil, type(info) == 'table' and info or nil, nil, stashOnly)
+    return addToSecondary(
+        stashId,
+        itemName,
+        amount,
+        tonumber(slot) or nil,
+        type(info) == 'table' and info or nil,
+        nil,
+        stashOnly
+    )
 end
 
 local function removeFromStash(stashId, itemName, amount, slot)
@@ -556,25 +563,38 @@ end
 api.SaveInventory = function(source, offline)
     local called, saved, err = pcall(function()
         if offline then
-            if type(source) ~= 'table' or type(source.citizenid) ~= 'string'
-                or (source.items ~= nil and type(source.items) ~= 'table') then
+            if
+                type(source) ~= 'table'
+                or type(source.citizenid) ~= 'string'
+                or (source.items ~= nil and type(source.items) ~= 'table')
+            then
                 return false, 'invalid offline player inventory'
             end
-            return exports.kora_core:saveOfflinePlayer({ citizenid = source.citizenid,
-                items = inventory.copy(source.items or {}) }, { 'items' })
+            return exports.kora_core:saveOfflinePlayer(
+                { citizenid = source.citizenid, items = inventory.copy(source.items or {}) },
+                { 'items' }
+            )
         end
         return exports.kora_core:savePlayer(source, 'items')
     end)
-    if not called then return false, tostring(saved) end
+    if not called then
+        return false, tostring(saved)
+    end
     if saved ~= true then
-        if not offline and err == 'no such player' then return end
+        if not offline and err == 'no such player' then
+            return
+        end
         return false, err or 'player inventory could not be saved'
     end
     if not offline then
         local flushed
         called, flushed, err = pcall(Kora.sql.flush, 'players')
-        if not called then return false, tostring(flushed) end
-        if flushed ~= true then return false, err or 'player inventory flush failed' end
+        if not called then
+            return false, tostring(flushed)
+        end
+        if flushed ~= true then
+            return false, err or 'player inventory flush failed'
+        end
     end
 end
 

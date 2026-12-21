@@ -14,11 +14,9 @@ local internal = assert(KoraInventory.internal, 'kora_inventory internal API mus
 -- whole time it's equipped -- simplest, desync-free behaviour (matches vanilla
 -- weapon-wheel semantics), rather than a remove-on-equip/restore-on-holster
 -- system.
---
 -- A drawn weapon starts at zero rounds and is loaded by using an ammo item;
 -- see the ammunition section at the bottom of this file. Ammo is NOT persisted
 -- in item metadata across a holster -- that remains a separate feature.
---
 -- The draw itself (which way the toggle goes, how long it takes, and the
 -- carried-weapon prop it swaps with) belongs to server/weaponcarry.lua, which
 -- loads after this file -- so it is resolved per use, not captured here.
@@ -39,11 +37,7 @@ end
 
 local function refreshWeaponUseable(name, def)
     -- weapon_unarmed isn't a real carryable item -- nothing stocks/loots it.
-    internal.setBuiltInUseable(
-        name,
-        def and name ~= 'weapon_unarmed' and weaponUseable or nil,
-        'weapon'
-    )
+    internal.setBuiltInUseable(name, def and name ~= 'weapon_unarmed' and weaponUseable or nil, 'weapon')
 end
 
 for _, def in ipairs(exports.kora_core:allShared('weapons')) do
@@ -54,14 +48,12 @@ exports.kora_core:onSharedChange('weapons', function(_, name, def)
 end)
 
 -- Loading a magazine into the weapon in the player's hands.
---
 -- Which weapon is being loaded is resolved on the SERVER, from
 -- weaponcarry's `equipped` record. That record is only ever set after the
 -- client confirms a draw the server itself asked for, and is re-validated
 -- against kora_core-owned PlayerData at that point -- so the client contributes
 -- nothing here beyond "use the item in this slot". No weapon name, hash, ammo
 -- type or round count crosses the wire inbound.
---
 -- The requirement to have the weapon DRAWN is deliberate, not a shortcut:
 -- GTA's ammo lives on the ped's weapon, and the ped only has the weapon while
 -- it is drawn. Loading a holstered weapon would need ammo persisted in item
