@@ -397,7 +397,11 @@ function auditLog.prune()
         local persistence = inventory.persistence
         if persistence and persistence.auditPrune then
             local ok, result, err = pcall(persistence.auditPrune, cutoff)
-            if not ok or result == nil then
+            if ok and err == 'persistence is not ready' then
+                -- Expected on the first tick at startup, before the table exists.
+                -- The persistenceReady handler prunes once it does, so nothing is lost.
+                Kora.logging.info('audit.prune_deferred', 'Audit prune deferred until persistence is ready')
+            elseif not ok or result == nil then
                 Kora.logging.warn('audit.prune_failed', 'Audit prune failed', { error = tostring(ok and err or result) })
             end
         end
