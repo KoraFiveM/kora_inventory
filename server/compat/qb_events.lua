@@ -11,7 +11,7 @@
 -- routing bucket and distance inside a lock. The translation can only ever name
 -- the two inventories the caller's own server-issued session already
 -- authorises, so a crafted payload cannot reach a third inventory.
--- test/smoke/contract.lua asserts there is no client-authorised full-inventory
+-- .workspace/test/smoke/contract.lua asserts there is no client-authorised full-inventory
 -- replacement path, and that stays true.
 
 local inventory = assert(KoraInventory, 'kora_inventory authority missing')

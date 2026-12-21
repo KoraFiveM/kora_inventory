@@ -3,8 +3,8 @@ game 'gta5'
 lua54 'yes'
 
 name 'kora_inventory'
-author 'qbcore2'
-version '0.2.2'
+author 'Jamie'
+version '1.0.0'
 description 'Server-authoritative inventory with bundled NUI'
 
 -- The NUI is only a renderer. `server.lua` remains the sole inventory authority
@@ -55,7 +55,7 @@ server_scripts {
     'server/audit_log.lua',
     'server.lua',
     -- Admin tools: the omnipack catalogue/open path and the /invaudit and
-    -- /omnipack commands (ACE-gated; see docs/security.md).
+    -- /omnipack commands (ACE-gated; see .workspace/docs/security.md).
     'server/omnipack.lua',
     'server/admin_tools.lua',
     'server/recovery.lua',
@@ -98,8 +98,8 @@ server_scripts {
     -- Server-only compatibility helpers. Each builds a table which
     -- server/compat/providers.lua publishes under its provider identity; a
     -- compat module never calls exports() itself. The identities are LIVE and
-    -- their surfaces are enforced against test/contracts/upstream.lua by
-    -- test/smoke/provider_contract.lua.
+    -- their surfaces are enforced against .workspace/test/contracts/upstream.lua by
+    -- .workspace/test/smoke/provider_contract.lua.
     'server/compat/qb.lua',
     -- AddHook/AddListener registry; subscribes to the engine's hook dispatcher.
     'server/compat/qb_hooks.lua',
@@ -170,7 +170,7 @@ client_scripts {
     -- kora_inventory weapon lifecycle above.
     'client/compat/qb_weapons.lua',
     -- Optional FFT hooks: returns immediately unless fft_kora_hooks is true.
-    'fft_hooks.lua'
+    'client/fft_hooks.lua'
 }
 
 ui_page 'web/build/index.html'
@@ -184,11 +184,7 @@ files {
     -- a server owner dropped in must not be something `pnpm build` can delete.
     --
     -- '**/*' is the recursive form FiveM honours; a bare '**' matches nothing.
-    'images/**/*',
-    -- Legacy consumers embed this path directly in their own NUI. The relative
-    -- directory link keeps custom artwork shared with the native image path.
-    'html/images/**/*'
+    'images/**/*'
 }
 
--- kora_qa: Gherkin test scenarios (converted legacy tests), see [kora]/kora_qa/README.md
-qa_feature 'tests/*.feature'
+server_script 'server/kora_versioncheck.lua'

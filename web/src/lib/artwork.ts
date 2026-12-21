@@ -15,6 +15,18 @@ function localImageUrl(base: string | undefined, name: string, extension: string
     return `${base.replace(/\/+$/, "")}/${name}.${extension}`
 }
 
+/** Sources outer, extensions inner: a whole source is tried before the next one. */
+function urlsFor(name: string, extensions: string[], images: NonNullable<UiConfig["images"]>) {
+    const urls: string[] = []
+    for (const base of images.sources ?? []) {
+        for (const extension of extensions) {
+            const url = localImageUrl(base, name, extension)
+            if (url) urls.push(url)
+        }
+    }
+    return urls
+}
+
 /**
  * Every URL worth trying for one item's artwork, best first.
  *
@@ -29,12 +41,24 @@ function localArtworkCandidates(image: string, images: NonNullable<UiConfig["ima
     if (!name) return []
 
     const extensions = extension ? [extension] : images.extensions ?? []
-    return extensions
-        .map((candidate) => localImageUrl(images.localPath, name, candidate))
-        .filter((url): url is string => Boolean(url))
+    return urlsFor(name, extensions, images)
+}
+
+// Item name -> the URL that last loaded, so grid redraws do not walk the
+// source chain (and 404 on every earlier source) again.
+const loaded = new Map<string, string>()
+
+export function rememberArtwork(item: Pick<InventoryItem, "name">, url: string) {
+    loaded.set(item.name, url)
 }
 
 export function artworkCandidates(item: Pick<InventoryItem, "name" | "image" | "imageOverride">, images: NonNullable<UiConfig["images"]>) {
+    const candidates = listArtworkCandidates(item, images)
+    const known = loaded.get(item.name)
+    return known && candidates.includes(known) ? [known, ...candidates.filter((url) => url !== known)] : candidates
+}
+
+function listArtworkCandidates(item: Pick<InventoryItem, "name" | "image" | "imageOverride">, images: NonNullable<UiConfig["images"]>) {
     const image = typeof item.image === "string" ? item.image : ""
 
     // info.image is the only per-item setting that may point outside the local
@@ -50,9 +74,8 @@ export function artworkCandidates(item: Pick<InventoryItem, "name" | "image" | "
     }
 
     const candidates = image ? localArtworkCandidates(image, images) : []
-    for (const extension of images.extensions ?? []) {
-        const url = localImageUrl(images.localPath, item.name, extension)
-        if (url && !candidates.includes(url)) candidates.push(url)
+    for (const url of urlsFor(item.name, images.extensions ?? [], images)) {
+        if (!candidates.includes(url)) candidates.push(url)
     }
     return candidates
 }

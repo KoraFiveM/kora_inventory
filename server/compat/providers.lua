@@ -40,13 +40,14 @@ end
 -- Item-creating exports record WHO called them for the audit log: the invoking
 -- resource is captured here, at the export boundary (server/audit_log.lua).
 local auditLog = inventory.auditLog
-local audited = { AddItem = true, RemoveItem = true, SetInventory = true }
+-- Value = argument position of the caller name kora_lib's bridge appends.
+local audited = { AddItem = 8, RemoveItem = 7, SetInventory = true }
 
 local function register(identity, surface)
     for name, fn in pairs(surface) do
         if type(fn) == 'function' then
             if audited[name] and auditLog and auditLog.wrapExport then
-                fn = auditLog.wrapExport(fn)
+                fn = auditLog.wrapExport(fn, type(audited[name]) == 'number' and audited[name] or nil)
             end
             Kora.compat.provideExport(identity, name, fn)
         end

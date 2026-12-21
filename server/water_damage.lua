@@ -5,7 +5,7 @@
 -- the report is rate limited, which of THAT player's own pocket items are
 -- rolled, and what happens to them. The event can only hurt the sender's own
 -- items, so a spoofed report is a harm to oneself, never a way to gain or
--- change anything else; see docs/security.md.
+-- change anything else; see .workspace/docs/security.md.
 local inventoryApi = assert(KoraInventory and KoraInventory.internal, 'kora_inventory server authority must load first')
 
 local waterDamage = {}
@@ -33,11 +33,11 @@ local function substitute(text, vars)
 end
 
 local function say(src, key, fallback, vars, kind)
-    if not (Kora and Kora.notify and Kora.notify.send) then
+    if not (Kora and Kora.bridge and Kora.bridge.sendNotify) then
         return
     end
     local text = KoraInventory.text and KoraInventory.text(key, fallback, vars) or fallback
-    Kora.notify.send(src, {
+    Kora.bridge.sendNotify(src, {
         title = KoraInventory.text and KoraInventory.text('inventory.title', 'Inventory') or 'Inventory',
         message = substitute(text, vars or {}),
         type = kind or 'error',

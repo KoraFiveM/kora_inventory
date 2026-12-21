@@ -5,7 +5,7 @@
 -- kora_core-owned PlayerData.items, server.lua's locks and its single item
 -- write (playerSetPath -> kora_core setPath), the session lease and the hooks.
 --
--- Transport (see docs/security.md, "Player trades"):
+-- Transport (see .workspace/docs/security.md, "Player trades"):
 --   * kora_inventory:server:tradeRequest (target)        net event
 --   * kora_inventory:server:tradeRespond (tradeId, bool) net event
 --   * kora_inventory:server:tradeCancel  (tradeId)       net event
@@ -60,7 +60,7 @@ local function notify(src, key, fallback, kind, vars)
     if not Kora.notify then
         return
     end
-    Kora.notify.send(src, {
+    Kora.bridge.sendNotify(src, {
         title = text('inventory.trade_title', 'Trade'),
         message = text(key, fallback, vars),
         type = kind or 'info',

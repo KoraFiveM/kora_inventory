@@ -1,0 +1,3 @@
+- hardening: per-player request limit on the inventory channels (`Config.kora_inventory.requestRateLimit`, `max = 0` disables)
+- 0.2.2
+  - added version check

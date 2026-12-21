@@ -202,7 +202,7 @@ end
 ---
 ---Read straight from `tiers` rather than through `carryRule`, because a weapon
 ---excluded from CARRY still has to be drawn: a throwable or an item with
----`tier = false` is simply not rendered on the body, which says nothing about
+---`tier = false` is not rendered on the body, which says nothing about
 ---which animation suits it. Nil falls back to the single drawAnim/holsterAnim.
 ---@param name string
 ---@return string|nil

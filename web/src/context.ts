@@ -53,7 +53,7 @@ export const DEFAULT_UI_CONFIG: Required<Pick<UiConfig, "hotbarSlots" | "centreW
     // Player trade (Config.kora_inventory.trade): Trade button, offer slots, cash field.
     trade: DEFAULT_TRADE_CONFIG,
     images: {
-        localPath: "nui://kora_inventory/images",
+        sources: ["nui://kora_inventory/images"],
         extensions: ["webp", "png", "gif", "jpg"],
     },
 }

@@ -87,7 +87,7 @@ pnpm build` in that folder and commit the regenerated `web/build/` artifacts.
 
 ## FFT integration
 
-See FFT.md. Keep every Lua FFT export, callback and helper in fft_hooks.lua (last
+See .workspace/notes/FFT.md. Keep every Lua FFT export, callback and helper in client/fft_hooks.lua (last
 client script in the manifest, self-gated on fft_kora_hooks); do not add FFT
 code or loaders to functional files. Use fft as the runner resource name. Preserve
 normal server authority and lease/session correlation. Test disabled hooks as
@@ -95,12 +95,14 @@ well as malformed and stale replies; do not require FFT for ordinary startup.
 
 ## Documentation
 
-User-facing documentation lives in `docs/` (Markdown, published via the Kora Docusaurus site, kora_docs_next). Read `docs/index.md` first: it is the hub with a documentation map linking every page.
+User-facing documentation lives in `.workspace/docs/` (Markdown, published via the Kora Docusaurus site, kora_docs_next). Read `.workspace/docs/index.md` first: it is the hub with a documentation map linking every page.
 
-Layout: `docs/index.md` (overview and map), `docs/installation.md`, `docs/how-to-use.md`, `docs/commands.md` (commands, keybinds, ACE), `docs/api/` (one page per module: player items, items, inventories, stashes, shops, drops, usables, crafting, hooks, weapons, vehicles, containers, evidence, exchange, persistence/database, cash, events, client API, NUI/UI, the qb/ox/qb-weapons compat pages, and `configuration.md`, the full `Config` reference), plus topic pages (`exports.md`, `compatibility.md`, `security.md`, `fft.md`, `development.md`, `troubleshooting.md`). Update the page that owns the changed behaviour: config keys in `docs/api/configuration.md`, events in `docs/api/events.md`, tables in `docs/api/persistence.md`, and so on. The pages in `docs/api/` carry the original reference content plus an "Operating notes (from the code)" section.
+Layout: `.workspace/docs/index.md` (overview and map), `.workspace/docs/installation.md`, `.workspace/docs/how-to-use.md`, `.workspace/docs/commands.md` (commands, keybinds, ACE), `.workspace/docs/api/` (one page per module: player items, items, inventories, stashes, shops, drops, usables, crafting, hooks, weapons, vehicles, containers, evidence, exchange, persistence/database, cash, events, client API, NUI/UI, the qb/ox/qb-weapons compat pages, and `configuration.md`, the full `Config` reference), plus topic pages (`exports.md`, `compatibility.md`, `security.md`, `fft.md`, `development.md`, `troubleshooting.md`). Update the page that owns the changed behaviour: config keys in `.workspace/docs/api/configuration.md`, events in `.workspace/docs/api/events.md`, tables in `.workspace/docs/api/persistence.md`, and so on. The pages in `.workspace/docs/api/` carry the original reference content plus an "Operating notes (from the code)" section.
 
-When you add, change, or remove a feature, config option, command, export, event, item, permission, or database table/column, update the matching page in `docs/` in the same change. Keep docs accurate to the code; do not document behaviour that does not exist.
+When you add, change, or remove a feature, config option, command, export, event, item, permission, or database table/column, update the matching page in `.workspace/docs/` in the same change. Keep docs accurate to the code; do not document behaviour that does not exist.
 
-Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`/`slug`), relative links only between docs pages, assets inside `docs/`, fenced code blocks with a language, and no raw `<`, `>`, `{`, `}` outside code (pages are parsed as MDX). The release version comes from `fxmanifest.lua`'s `version` field.
+Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`/`slug`), relative links only between docs pages, assets inside `.workspace/docs/`, fenced code blocks with a language, and no raw `<`, `>`, `{`, `}` outside code (pages are parsed as MDX). The release version comes from `fxmanifest.lua`'s `version` field.
 
-The root `docs.md` is an older long-form page. It is kept because `test/smoke/access_policy.lua` reads it; do not treat it as the source of truth, and do not delete it without updating that test.
+Docs live in `.workspace/docs/`, internal notes in `.workspace/notes/`. `.workspace/notes/docs.md` is an older long-form page. `.workspace/test/smoke/access_policy.lua` reads it; it is not the source of truth, so do not delete it without updating that test.
+
+Release notes live in `.workspace/CHANGELOG.md` and `.workspace/patchnotes.md`; the version check is `server/kora_versioncheck.lua`; the optional FFT hooks are `client/fft_hooks.lua`.
