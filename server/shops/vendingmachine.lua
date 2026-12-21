@@ -18,81 +18,81 @@
 -- continuing a purchase they already legitimately started.
 
 local shop = assert(
-	Config.kora_inventory and Config.kora_inventory.shops and Config.kora_inventory.shops.vendingmachine,
-	"kora_inventory vending machine configuration is required"
+    Config.kora_inventory and Config.kora_inventory.shops and Config.kora_inventory.shops.vendingmachine,
+    'kora_inventory vending machine configuration is required'
 )
 
 local approvals = {} -- source -> GetGameTimer() expiry
 
 local function sessionTtl()
-	return Config.kora_inventory.sessionTtl or 120000
+    return Config.kora_inventory.sessionTtl or 120000
 end
 
 local function hasValidCoords(coords)
-	return type(coords) == "table"
-		and type(coords.x) == "number"
-		and type(coords.y) == "number"
-		and type(coords.z) == "number"
+    return type(coords) == 'table'
+        and type(coords.x) == 'number'
+        and type(coords.y) == 'number'
+        and type(coords.z) == 'number'
 end
 
 local function isNearMachine(source, coords)
-	return hasValidCoords(coords) and Kora.distance.player(source, coords, shop.interactionDistance)
+    return hasValidCoords(coords) and Kora.distance.player(source, coords, shop.interactionDistance)
 end
 
 local function access(source, inventory, opts)
-	if not inventory or inventory.type ~= "shop" or inventory.id ~= shop.id then
-		return false, "invalid shop"
-	end
+    if not inventory or inventory.type ~= 'shop' or inventory.id ~= shop.id then
+        return false, 'invalid shop'
+    end
 
-	-- Fresh coordinates only ever arrive on the initial open request (see
-	-- client/shops/vendingmachine.lua); a bare open with no coords always
-	-- fails here rather than silently falling through to the approval cache.
-	if opts and opts.coords ~= nil then
-		if not isNearMachine(source, opts.coords) then
-			return false, "not at a vending machine"
-		end
-		approvals[source] = {
-			expires = GetGameTimer() + sessionTtl(),
-			coords = { x = opts.coords.x, y = opts.coords.y, z = opts.coords.z },
-		}
-		return true
-	end
+    -- Fresh coordinates only ever arrive on the initial open request (see
+    -- client/shops/vendingmachine.lua); a bare open with no coords always
+    -- fails here rather than silently falling through to the approval cache.
+    if opts and opts.coords ~= nil then
+        if not isNearMachine(source, opts.coords) then
+            return false, 'not at a vending machine'
+        end
+        approvals[source] = {
+            expires = GetGameTimer() + sessionTtl(),
+            coords = { x = opts.coords.x, y = opts.coords.y, z = opts.coords.z },
+        }
+        return true
+    end
 
-	local approval = approvals[source]
-	if not approval or GetGameTimer() > approval.expires then
-		return false, "not at a vending machine"
-	end
-	-- The approval is for the machine that was opened: walking away from it
-	-- (or reopening the shop elsewhere inside the window) is refused.
-	if not Kora.distance.player(source, approval.coords, (tonumber(shop.interactionDistance) or 2.0) + 1.5) then
-		approvals[source] = nil
-		return false, "not at a vending machine"
-	end
-	-- Still being asked means the player is still using the machine; slide the
-	-- window with the session lease (Config.kora_inventory.sessionSliding) so a long
-	-- purchase is not cut off by an approval that only counted from the open.
-	if Config.kora_inventory.sessionSliding ~= false then
-		approval.expires = GetGameTimer() + sessionTtl()
-	end
-	return true
+    local approval = approvals[source]
+    if not approval or GetGameTimer() > approval.expires then
+        return false, 'not at a vending machine'
+    end
+    -- The approval is for the machine that was opened: walking away from it
+    -- (or reopening the shop elsewhere inside the window) is refused.
+    if not Kora.distance.player(source, approval.coords, (tonumber(shop.interactionDistance) or 2.0) + 1.5) then
+        approvals[source] = nil
+        return false, 'not at a vending machine'
+    end
+    -- Still being asked means the player is still using the machine; slide the
+    -- window with the session lease (Config.kora_inventory.sessionSliding) so a long
+    -- purchase is not cut off by an approval that only counted from the open.
+    if Config.kora_inventory.sessionSliding ~= false then
+        approval.expires = GetGameTimer() + sessionTtl()
+    end
+    return true
 end
 
-AddEventHandler("playerDropped", function()
-	approvals[source] = nil
+AddEventHandler('playerDropped', function()
+    approvals[source] = nil
 end)
 
 local shopKey = exports.kora_inventory:RegisterShop(shop.id, {
-	label = shop.label,
-	slots = shop.slots,
-	maxWeight = shop.maxWeight,
-	currency = shop.currency,
-	inventory = shop.inventory,
-	access = access,
+    label = shop.label,
+    slots = shop.slots,
+    maxWeight = shop.maxWeight,
+    currency = shop.currency,
+    inventory = shop.inventory,
+    access = access,
 })
 
 return {
-	id = shop.id,
-	key = shopKey,
-	access = access,
-	isNearMachine = isNearMachine,
+    id = shop.id,
+    key = shopKey,
+    access = access,
+    isNearMachine = isNearMachine,
 }

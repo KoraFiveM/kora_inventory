@@ -15,28 +15,28 @@ Config.kora_inventory = Config.kora_inventory or {}
 Config.kora_inventory.shops = Config.kora_inventory.shops or {}
 
 Config.kora_inventory.shops.vendingmachine = {
-	id = "vendingmachine",
-	label = "Vending Machine",
-	slots = 2,
-	maxWeight = 40000,
-	currency = "cash",
-	interactionDistance = 2.5,
+    id = 'vendingmachine',
+    label = 'Vending Machine',
+    slots = 2,
+    maxWeight = 40000,
+    currency = 'cash',
+    interactionDistance = 2.5,
 
-	-- Every default GTA V vending machine prop. `client/shops/vendingmachine.lua`
-	-- targets these by model everywhere they're streamed in, not a fixed list.
-	models = {
-		"prop_vend_soda_01",
-		"prop_vend_soda_02",
-		"prop_vend_water_01",
-		"prop_vend_coffe_01",
-	},
+    -- Every default GTA V vending machine prop. `client/shops/vendingmachine.lua`
+    -- targets these by model everywhere they're streamed in, not a fixed list.
+    models = {
+        'prop_vend_soda_01',
+        'prop_vend_soda_02',
+        'prop_vend_water_01',
+        'prop_vend_coffe_01',
+    },
 
-	-- Reuses this project's own item catalogue (kora_core/shared/items.lua)
-	-- rather than porting upstream's `kurkakola` name verbatim -- this
-	-- registry already departs from upstream naming elsewhere (e.g.
-	-- `water_bottle` is labelled "Water", not "Bottle of Water").
-	inventory = {
-		{ name = "water_bottle", amount = 50, price = 4 },
-		{ name = "soda", amount = 50, price = 5 },
-	},
+    -- Reuses this project's own item catalogue (kora_core/shared/items.lua)
+    -- rather than porting upstream's `kurkakola` name verbatim -- this
+    -- registry already departs from upstream naming elsewhere (e.g.
+    -- `water_bottle` is labelled "Water", not "Bottle of Water").
+    inventory = {
+        { name = 'water_bottle', amount = 50, price = 4 },
+        { name = 'soda', amount = 50, price = 5 },
+    },
 }

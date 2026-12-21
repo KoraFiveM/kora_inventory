@@ -19,113 +19,113 @@ local HOTBAR_SLOTS = math.max(0, math.floor(tonumber(Config.kora_inventory.hotba
 -- shortcut to a real inventory slot and then call this, so they get exactly the
 -- same guards, progress-bar gate and server transport as the number keys.
 function KoraInventory.useSlot(slot)
-	-- Keys 1-5 also type into chat/search boxes and the pause menu. Only fire
-	-- while nothing already owns keyboard focus -- same guard client/compat.lua
-	-- uses for the `inventory` command. This also means the panel is always
-	-- closed here in practice, since SetNuiFocus(true, true) (client/ui.lua)
-	-- captures keyboard input the moment a kora_inventory session opens.
-	if IsPauseMenuActive() or IsNuiFocused() then
-		return
-	end
+    -- Keys 1-5 also type into chat/search boxes and the pause menu. Only fire
+    -- while nothing already owns keyboard focus -- same guard client/compat.lua
+    -- uses for the `inventory` command. This also means the panel is always
+    -- closed here in practice, since SetNuiFocus(true, true) (client/ui.lua)
+    -- captures keyboard input the moment a kora_inventory session opens.
+    if IsPauseMenuActive() or IsNuiFocused() then
+        return
+    end
 
-	if KoraInventory.isBusy() then
-		KoraInventory.notifyBusyBlocked()
-		return
-	end
+    if KoraInventory.isBusy() then
+        KoraInventory.notifyBusyBlocked()
+        return
+    end
 
-	if KoraInventory.isCuffed() then
-		KoraInventory.notifyCuffedBlocked()
-		return
-	end
+    if KoraInventory.isCuffed() then
+        KoraInventory.notifyCuffedBlocked()
+        return
+    end
 
-	local data = exports.kora_core:getPlayerData()
-	local item = data and data.items and data.items[slot]
-	if type(item) ~= "table" then
-		return
-	end
+    local data = exports.kora_core:getPlayerData()
+    local item = data and data.items and data.items[slot]
+    if type(item) ~= 'table' then
+        return
+    end
 
-	if KoraInventory.isDowned() then
-		local allowed = false
-		for _, name in ipairs(Config.kora_inventory.downedAllowedItems or {}) do
-			allowed = allowed or (type(name) == "string" and name:lower() == tostring(item.name):lower())
-		end
-		if not allowed then
-			KoraInventory.notifyDownedBlocked()
-			return
-		end
-	end
+    if KoraInventory.isDowned() then
+        local allowed = false
+        for _, name in ipairs(Config.kora_inventory.downedAllowedItems or {}) do
+            allowed = allowed or (type(name) == 'string' and name:lower() == tostring(item.name):lower())
+        end
+        if not allowed then
+            KoraInventory.notifyDownedBlocked()
+            return
+        end
+    end
 
-	-- Same progress-bar gate as the NUI 'use' path in client.lua, shared
-	-- through KoraInventory so a cancelled bar never reaches the server here
-	-- either.
-	if not KoraInventory.useGate(item) then
-		return
-	end
+    -- Same progress-bar gate as the NUI 'use' path in client.lua, shared
+    -- through KoraInventory so a cancelled bar never reaches the server here
+    -- either.
+    if not KoraInventory.useGate(item) then
+        return
+    end
 
-	-- Reuse the existing legacy hotbar transport instead of adding a second
-	-- server-side use path: server.lua's `QBCore:Server:UseItem` handler
-	-- already re-resolves the slot from kora_core-owned PlayerData and never
-	-- trusts the transmitted item record (only `owned.name == item.name` is
-	-- compared before it calls the same useItem() the NUI 'use' intent does).
-	TriggerServerEvent("QBCore:Server:UseItem", { slot = slot, name = item.name })
+    -- Reuse the existing legacy hotbar transport instead of adding a second
+    -- server-side use path: server.lua's `QBCore:Server:UseItem` handler
+    -- already re-resolves the slot from kora_core-owned PlayerData and never
+    -- trusts the transmitted item record (only `owned.name == item.name` is
+    -- compared before it calls the same useItem() the NUI 'use' intent does).
+    TriggerServerEvent('QBCore:Server:UseItem', { slot = slot, name = item.name })
 end
 
 for slot = 1, HOTBAR_SLOTS do
-	local command = ("kora_inventory:hotbar%d"):format(slot)
-	Kora.keybind.add({
-		name = command,
-		description = KoraInventory.text(
-			"inventory.keybind_hotbar",
-			("Use hotbar item %d"):format(slot),
-			{ slot = slot }
-		),
-		defaultMapper = "keyboard",
-		defaultKey = tostring(slot),
-		onPressed = function()
-			KoraInventory.useSlot(slot)
-		end,
-	})
+    local command = ('kora_inventory:hotbar%d'):format(slot)
+    Kora.keybind.add({
+        name = command,
+        description = KoraInventory.text(
+            'inventory.keybind_hotbar',
+            ('Use hotbar item %d'):format(slot),
+            { slot = slot }
+        ),
+        defaultMapper = 'keyboard',
+        defaultKey = tostring(slot),
+        onPressed = function()
+            KoraInventory.useSlot(slot)
+        end,
+    })
 end
 
 -- Players asked for a hotbar they can see without opening the inventory. It is
 -- a short-lived overlay rather than a permanent HUD bar, so it costs nothing
 -- while hidden: the NUI hides it again after the configured seconds.
 Kora.keybind.add({
-	name = "kora_inventory:hotbarshow",
-	description = KoraInventory.text("inventory.keybind_hotbar_show", "Show hotbar"),
-	defaultMapper = "keyboard",
-	defaultKey = "U",
-	onPressed = function()
-		local seconds = tonumber((Config.kora_inventory.ui or {}).hotbarSeconds) or 0
-		if seconds <= 0 or HOTBAR_SLOTS == 0 or IsPauseMenuActive() or IsNuiFocused() then
-			return
-		end
+    name = 'kora_inventory:hotbarshow',
+    description = KoraInventory.text('inventory.keybind_hotbar_show', 'Show hotbar'),
+    defaultMapper = 'keyboard',
+    defaultKey = 'U',
+    onPressed = function()
+        local seconds = tonumber((Config.kora_inventory.ui or {}).hotbarSeconds) or 0
+        if seconds <= 0 or HOTBAR_SLOTS == 0 or IsPauseMenuActive() or IsNuiFocused() then
+            return
+        end
 
-		local data = exports.kora_core:getPlayerData()
-		local items = data and data.items or {}
-		local slots = {}
-		for slot = 1, HOTBAR_SLOTS do
-			local item = items[slot]
-			-- Player data carries no artwork URL; the grid gets it from the shared
-			-- item definition, so read the same definition here or items with no
-			-- bundled file (bread) would show only the placeholder.
-			local def = type(item) == "table"
-					and type(item.name) == "string"
-					and exports.kora_core:getShared("items", item.name:lower())
-				or nil
-			def = type(def) == "table" and def or {}
-			slots[slot] = type(item) == "table"
-					and {
-						slot = slot,
-						name = item.name,
-						label = item.label,
-						amount = item.amount or item.count or 1,
-						image = item.image or def.image,
-						imageUrl = item.imageUrl or def.imageUrl,
-					}
-				or { slot = slot }
-		end
+        local data = exports.kora_core:getPlayerData()
+        local items = data and data.items or {}
+        local slots = {}
+        for slot = 1, HOTBAR_SLOTS do
+            local item = items[slot]
+            -- Player data carries no artwork URL; the grid gets it from the shared
+            -- item definition, so read the same definition here or items with no
+            -- bundled file (bread) would show only the placeholder.
+            local def = type(item) == 'table'
+                    and type(item.name) == 'string'
+                    and exports.kora_core:getShared('items', item.name:lower())
+                or nil
+            def = type(def) == 'table' and def or {}
+            slots[slot] = type(item) == 'table'
+                    and {
+                        slot = slot,
+                        name = item.name,
+                        label = item.label,
+                        amount = item.amount or item.count or 1,
+                        image = item.image or def.image,
+                        imageUrl = item.imageUrl or def.imageUrl,
+                    }
+                or { slot = slot }
+        end
 
-		TriggerEvent("kora_inventory:ui:hotbarShow", { slots = slots, seconds = seconds })
-	end,
+        TriggerEvent('kora_inventory:ui:hotbarShow', { slots = slots, seconds = seconds })
+    end,
 })

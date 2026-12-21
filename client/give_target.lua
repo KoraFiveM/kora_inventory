@@ -28,23 +28,23 @@ local active
 local availabilityGeneration, lastAvailability = 0, nil
 
 local function giveDistance()
-	local config = Config and Config.kora_inventory or {}
-	return tonumber(config.giveDistance) or tonumber(config.interactionDistance) or 3.0
+    local config = Config and Config.kora_inventory or {}
+    return tonumber(config.giveDistance) or tonumber(config.interactionDistance) or 3.0
 end
 
 local function serverIdForPed(ped)
-	if not ped or ped == 0 or ped == Kora.cache.ped() then
-		return nil
-	end
+    if not ped or ped == 0 or ped == Kora.cache.ped() then
+        return nil
+    end
 
-	for _, playerId in ipairs(GetActivePlayers()) do
-		if playerId ~= Kora.cache.playerId() and GetPlayerPed(playerId) == ped then
-			local serverId = GetPlayerServerId(playerId)
-			if type(serverId) == "number" and serverId > 0 then
-				return serverId
-			end
-		end
-	end
+    for _, playerId in ipairs(GetActivePlayers()) do
+        if playerId ~= Kora.cache.playerId() and GetPlayerPed(playerId) == ped then
+            local serverId = GetPlayerServerId(playerId)
+            if type(serverId) == 'number' and serverId > 0 then
+                return serverId
+            end
+        end
+    end
 end
 
 -- Query closest first.  `Kora.closest.player` is kora_lib's established mapping
@@ -52,78 +52,78 @@ end
 -- used after that to distinguish a single unambiguous recipient from several
 -- targetable peds.  Neither result crosses the Lua/NUI boundary.
 local function nearbyPlayers()
-	local coords = Kora.cache.coords()
-	local radius = giveDistance()
-	local closest = Kora.closest.player(coords, radius)
-	if not closest or not closest.id then
-		return {}
-	end
+    local coords = Kora.cache.coords()
+    local radius = giveDistance()
+    local closest = Kora.closest.player(coords, radius)
+    if not closest or not closest.id then
+        return {}
+    end
 
-	local matches = Kora.world.getNearbyEntities("player", coords, radius)
-	local recipients, seen = {}, {}
-	for _, match in ipairs(matches) do
-		local serverId = serverIdForPed(match.entity)
-		if serverId and not seen[serverId] then
-			seen[serverId] = true
-			recipients[#recipients + 1] = {
-				ped = match.entity,
-				serverId = serverId,
-				distance = match.distance,
-			}
-		end
-	end
+    local matches = Kora.world.getNearbyEntities('player', coords, radius)
+    local recipients, seen = {}, {}
+    for _, match in ipairs(matches) do
+        local serverId = serverIdForPed(match.entity)
+        if serverId and not seen[serverId] then
+            seen[serverId] = true
+            recipients[#recipients + 1] = {
+                ped = match.entity,
+                serverId = serverId,
+                distance = match.distance,
+            }
+        end
+    end
 
-	table.sort(recipients, function(a, b)
-		return a.distance < b.distance
-	end)
-	return recipients
+    table.sort(recipients, function(a, b)
+        return a.distance < b.distance
+    end)
+    return recipients
 end
 
 local function availability()
-	return #nearbyPlayers() > 0
+    return #nearbyPlayers() > 0
 end
 
 local function emitAvailability()
-	local available = availability()
-	lastAvailability = available
-	TriggerEvent("kora_inventory:ui:giveAvailability", { available = available })
+    local available = availability()
+    lastAvailability = available
+    TriggerEvent('kora_inventory:ui:giveAvailability', { available = available })
 end
 
 local function clearTargetRegistration()
-	if not active or not active.registrationId then
-		return
-	end
-	if GetResourceState("kora_target") == "started" then
-		-- kora_target tears down the whole multi-ped registration when passed its
-		-- registration id, but its public remover still takes one numeric ped
-		-- as the first argument.
-		pcall(function()
-			exports.kora_target:removeEntity(active.peds[1], active.registrationId)
-		end)
-	end
+    if not active or not active.registrationId then
+        return
+    end
+    if GetResourceState('kora_target') == 'started' then
+        -- kora_target tears down the whole multi-ped registration when passed its
+        -- registration id, but its public remover still takes one numeric ped
+        -- as the first argument.
+        pcall(function()
+            exports.kora_target:removeEntity(active.peds[1], active.registrationId)
+        end)
+    end
 end
 
 local function finish(result)
-	local current = active
-	if not current then
-		return
-	end
+    local current = active
+    if not current then
+        return
+    end
 
-	clearTargetRegistration()
-	active = nil
-	TriggerEvent("kora_inventory:ui:giveTargeting", { active = false })
-	TriggerEvent("kora_inventory:client:giveTargetResolved", result)
+    clearTargetRegistration()
+    active = nil
+    TriggerEvent('kora_inventory:ui:giveTargeting', { active = false })
+    TriggerEvent('kora_inventory:client:giveTargetResolved', result)
 end
 
 ---Cancel an outstanding multi-player target selection.  This produces no
 ---browser payload; consumers use the local resolved event above.
 ---@param reason? string
 function giveTarget.cancel(reason)
-	if not active then
-		return false
-	end
-	finish({ requestId = active.requestId, cancelled = true, reason = reason or "cancelled" })
-	return true
+    if not active then
+        return false
+    end
+    finish({ requestId = active.requestId, cancelled = true, reason = reason or 'cancelled' })
+    return true
 end
 
 ---Whether there is at least one streamed-in remote player in validated
@@ -131,7 +131,7 @@ end
 ---is the authority for final range and routing-bucket validation.
 ---@return boolean
 function giveTarget.available()
-	return availability()
+    return availability()
 end
 
 ---Resolve one recipient without exposing player identity to the browser.
@@ -143,125 +143,125 @@ end
 ---@return boolean started
 ---@return string? reason
 function giveTarget.request(requestId, label)
-	if requestId == nil then
-		return false, "missing give request id"
-	end
-	giveTarget.cancel("replaced")
+    if requestId == nil then
+        return false, 'missing give request id'
+    end
+    giveTarget.cancel('replaced')
 
-	local recipients = nearbyPlayers()
-	if #recipients == 0 then
-		TriggerEvent("kora_inventory:client:giveTargetResolved", {
-			requestId = requestId,
-			cancelled = true,
-			reason = "no nearby player",
-		})
-		emitAvailability()
-		return false, "no nearby player"
-	end
+    local recipients = nearbyPlayers()
+    if #recipients == 0 then
+        TriggerEvent('kora_inventory:client:giveTargetResolved', {
+            requestId = requestId,
+            cancelled = true,
+            reason = 'no nearby player',
+        })
+        emitAvailability()
+        return false, 'no nearby player'
+    end
 
-	if #recipients == 1 then
-		TriggerEvent("kora_inventory:client:giveTargetResolved", {
-			requestId = requestId,
-			target = recipients[1].serverId,
-		})
-		emitAvailability()
-		return true
-	end
+    if #recipients == 1 then
+        TriggerEvent('kora_inventory:client:giveTargetResolved', {
+            requestId = requestId,
+            target = recipients[1].serverId,
+        })
+        emitAvailability()
+        return true
+    end
 
-	if GetResourceState("kora_target") ~= "started" then
-		TriggerEvent("kora_inventory:client:giveTargetResolved", {
-			requestId = requestId,
-			cancelled = true,
-			reason = "targeting unavailable",
-		})
-		return false, "targeting unavailable"
-	end
+    if GetResourceState('kora_target') ~= 'started' then
+        TriggerEvent('kora_inventory:client:giveTargetResolved', {
+            requestId = requestId,
+            cancelled = true,
+            reason = 'targeting unavailable',
+        })
+        return false, 'targeting unavailable'
+    end
 
-	local peds, allowed = {}, {}
-	for _, recipient in ipairs(recipients) do
-		peds[#peds + 1] = recipient.ped
-		allowed[recipient.ped] = recipient.serverId
-	end
+    local peds, allowed = {}, {}
+    for _, recipient in ipairs(recipients) do
+        peds[#peds + 1] = recipient.ped
+        allowed[recipient.ped] = recipient.serverId
+    end
 
-	active = { requestId = requestId, peds = peds, allowed = allowed }
-	local ok, registrationId = pcall(function()
-		return exports.kora_target:addEntity(peds, {
-			{
-				label = type(label) == "string" and label
-					or KoraInventory.text("inventory.give_selected", "Give selected item"),
-				icon = "HandHeart",
-				distance = giveDistance(),
-				canInteract = function(entity)
-					-- Target's entity list is a snapshot, so validate the ped
-					-- and its server-id mapping again immediately before it is
-					-- selectable.  No name/list is ever produced.
-					return active and active.allowed[entity] == serverIdForPed(entity)
-				end,
-				onSelect = function(entity)
-					if not active then
-						return
-					end
-					local target = active.allowed[entity]
-					if not target or target ~= serverIdForPed(entity) then
-						return
-					end
-					finish({ requestId = active.requestId, target = target })
-					emitAvailability()
-				end,
-			},
-		}, giveDistance())
-	end)
+    active = { requestId = requestId, peds = peds, allowed = allowed }
+    local ok, registrationId = pcall(function()
+        return exports.kora_target:addEntity(peds, {
+            {
+                label = type(label) == 'string' and label
+                    or KoraInventory.text('inventory.give_selected', 'Give selected item'),
+                icon = 'HandHeart',
+                distance = giveDistance(),
+                canInteract = function(entity)
+                    -- Target's entity list is a snapshot, so validate the ped
+                    -- and its server-id mapping again immediately before it is
+                    -- selectable.  No name/list is ever produced.
+                    return active and active.allowed[entity] == serverIdForPed(entity)
+                end,
+                onSelect = function(entity)
+                    if not active then
+                        return
+                    end
+                    local target = active.allowed[entity]
+                    if not target or target ~= serverIdForPed(entity) then
+                        return
+                    end
+                    finish({ requestId = active.requestId, target = target })
+                    emitAvailability()
+                end,
+            },
+        }, giveDistance())
+    end)
 
-	if not ok or type(registrationId) ~= "number" then
-		active = nil
-		TriggerEvent("kora_inventory:client:giveTargetResolved", {
-			requestId = requestId,
-			cancelled = true,
-			reason = "targeting unavailable",
-		})
-		return false, "targeting unavailable"
-	end
+    if not ok or type(registrationId) ~= 'number' then
+        active = nil
+        TriggerEvent('kora_inventory:client:giveTargetResolved', {
+            requestId = requestId,
+            cancelled = true,
+            reason = 'targeting unavailable',
+        })
+        return false, 'targeting unavailable'
+    end
 
-	active.registrationId = registrationId
-	TriggerEvent("kora_inventory:ui:giveTargeting", { active = true })
+    active.registrationId = registrationId
+    TriggerEvent('kora_inventory:ui:giveTargeting', { active = true })
 
-	-- A temporary registration must not leak if the player changes their mind
-	-- or the target key is never used.  This is a UI selection timeout only;
-	-- it never authorises or mutates inventory state.
-	local expected = active
-	CreateThread(function()
-		Wait(15000)
-		if active == expected then
-			giveTarget.cancel("target selection timed out")
-		end
-	end)
-	return true
+    -- A temporary registration must not leak if the player changes their mind
+    -- or the target key is never used.  This is a UI selection timeout only;
+    -- it never authorises or mutates inventory state.
+    local expected = active
+    CreateThread(function()
+        Wait(15000)
+        if active == expected then
+            giveTarget.cancel('target selection timed out')
+        end
+    end)
+    return true
 end
 
-AddEventHandler("kora_inventory:client:requestGiveAvailability", emitAvailability)
-AddEventHandler("kora_inventory:client:requestGiveTarget", giveTarget.request)
-AddEventHandler("kora_inventory:client:cancelGiveTarget", giveTarget.cancel)
-AddEventHandler("kora_inventory:ui:sessionOpened", function()
-	availabilityGeneration = availabilityGeneration + 1
-	local generation = availabilityGeneration
-	lastAvailability = nil
-	CreateThread(function()
-		while generation == availabilityGeneration do
-			local available = availability()
-			if available ~= lastAvailability then
-				lastAvailability = available
-				TriggerEvent("kora_inventory:ui:giveAvailability", { available = available })
-			end
-			Wait(750)
-		end
-	end)
+AddEventHandler('kora_inventory:client:requestGiveAvailability', emitAvailability)
+AddEventHandler('kora_inventory:client:requestGiveTarget', giveTarget.request)
+AddEventHandler('kora_inventory:client:cancelGiveTarget', giveTarget.cancel)
+AddEventHandler('kora_inventory:ui:sessionOpened', function()
+    availabilityGeneration = availabilityGeneration + 1
+    local generation = availabilityGeneration
+    lastAvailability = nil
+    CreateThread(function()
+        while generation == availabilityGeneration do
+            local available = availability()
+            if available ~= lastAvailability then
+                lastAvailability = available
+                TriggerEvent('kora_inventory:ui:giveAvailability', { available = available })
+            end
+            Wait(750)
+        end
+    end)
 end)
-AddEventHandler("kora_inventory:ui:sessionClosed", function()
-	giveTarget.cancel("inventory closed")
-	availabilityGeneration = availabilityGeneration + 1
-	lastAvailability = nil
+AddEventHandler('kora_inventory:ui:sessionClosed', function()
+    giveTarget.cancel('inventory closed')
+    availabilityGeneration = availabilityGeneration + 1
+    lastAvailability = nil
 end)
 
-exports("giveTargetAvailable", giveTarget.available)
-exports("requestGiveTarget", giveTarget.request)
-exports("cancelGiveTarget", giveTarget.cancel)
+exports('giveTargetAvailable', giveTarget.available)
+exports('requestGiveTarget', giveTarget.request)
+exports('cancelGiveTarget', giveTarget.cancel)

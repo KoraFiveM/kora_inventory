@@ -12,37 +12,37 @@
 ---@return boolean ok
 ---@return string? reason
 function isAtApprovedShopLocation(shop, source, notAtLocationReason)
-	local ped = GetPlayerPed(source)
-	if not ped or ped == 0 or not DoesEntityExist(ped) then
-		return false, "player entity unavailable"
-	end
+    local ped = GetPlayerPed(source)
+    if not ped or ped == 0 or not DoesEntityExist(ped) then
+        return false, 'player entity unavailable'
+    end
 
-	local candidates = {}
-	for _, location in ipairs(shop.locations or {}) do
-		if
-			type(location.bucket) == "number"
-			and type(location.x) == "number"
-			and type(location.y) == "number"
-			and type(location.z) == "number"
-		then
-			candidates[#candidates + 1] = location
-		end
-	end
+    local candidates = {}
+    for _, location in ipairs(shop.locations or {}) do
+        if
+            type(location.bucket) == 'number'
+            and type(location.x) == 'number'
+            and type(location.y) == 'number'
+            and type(location.z) == 'number'
+        then
+            candidates[#candidates + 1] = location
+        end
+    end
 
-	local nearest = Kora.util.nearest(candidates, GetEntityCoords(ped), {
-		radius = tonumber(shop.interactionDistance) or 2.25,
-		bucketOf = function(location)
-			return location.bucket
-		end,
-		bucket = GetPlayerRoutingBucket(source),
-		coordsOf = function(location)
-			return location
-		end,
-	})
+    local nearest = Kora.util.nearest(candidates, GetEntityCoords(ped), {
+        radius = tonumber(shop.interactionDistance) or 2.25,
+        bucketOf = function(location)
+            return location.bucket
+        end,
+        bucket = GetPlayerRoutingBucket(source),
+        coordsOf = function(location)
+            return location
+        end,
+    })
 
-	if nearest then
-		return true
-	end
+    if nearest then
+        return true
+    end
 
-	return false, notAtLocationReason
+    return false, notAtLocationReason
 end

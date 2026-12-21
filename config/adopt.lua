@@ -3,5 +3,5 @@
 -- Runs once, after all schema files; without kora_lib's config module it is a
 -- no-op and Config stays a plain table.
 if Kora and Kora.config and Kora.config.adopt then
-	Config = Kora.config.adopt(Config)
+    Config = Kora.config.adopt(Config)
 end

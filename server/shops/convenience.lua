@@ -9,41 +9,41 @@
 -- liquorstore.lua.
 
 local shop = assert(
-	Config.kora_inventory and Config.kora_inventory.shops and Config.kora_inventory.shops.convenience,
-	"kora_inventory convenience store configuration is required"
+    Config.kora_inventory and Config.kora_inventory.shops and Config.kora_inventory.shops.convenience,
+    'kora_inventory convenience store configuration is required'
 )
 
 if shop.enabled == false then
-	return nil
+    return nil
 end
 
 local function isAtApprovedLocation(source)
-	return isAtApprovedShopLocation(shop, source, "not at a convenience store counter")
+    return isAtApprovedShopLocation(shop, source, 'not at a convenience store counter')
 end
 
 local function access(source, inventory)
-	-- Avoid turning this callback into a generic location policy if somebody
-	-- reuses it on another inventory by mistake.
-	if not inventory or inventory.type ~= "shop" or inventory.id ~= shop.id then
-		return false, "invalid shop"
-	end
-	return isAtApprovedLocation(source)
+    -- Avoid turning this callback into a generic location policy if somebody
+    -- reuses it on another inventory by mistake.
+    if not inventory or inventory.type ~= 'shop' or inventory.id ~= shop.id then
+        return false, 'invalid shop'
+    end
+    return isAtApprovedLocation(source)
 end
 
 local shopKey = exports.kora_inventory:RegisterShop(shop.id, {
-	label = shop.label,
-	slots = shop.slots,
-	maxWeight = shop.maxWeight,
-	currency = shop.currency,
-	inventory = shop.inventory,
-	access = access,
+    label = shop.label,
+    slots = shop.slots,
+    maxWeight = shop.maxWeight,
+    currency = shop.currency,
+    inventory = shop.inventory,
+    access = access,
 })
 
 -- Returning the narrow policy surface makes deterministic smoke coverage and
 -- server integrations possible without making a new client-facing API.
 return {
-	id = shop.id,
-	key = shopKey,
-	access = access,
-	isAtApprovedLocation = isAtApprovedLocation,
+    id = shop.id,
+    key = shopKey,
+    access = access,
+    isAtApprovedLocation = isAtApprovedLocation,
 }
