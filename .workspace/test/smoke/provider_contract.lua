@@ -161,7 +161,8 @@ exports = setmetatable({}, {
 realm = 'server'
 for _, path in ipairs(pathsFrom('server_scripts')) do
     -- '@kora_sql/init.lua' is another resource; its Kora surface is mocked above.
-    if path:sub(1, 1) ~= '@' then dofile(path) end
+    -- server/compat/image_links.js is Node (test/image_links.test.js covers it).
+    if path:sub(1, 1) ~= '@' and path:match('%.lua$') then dofile(path) end
 end
 realm = 'client'
 for _, path in ipairs(pathsFrom('client_scripts')) do

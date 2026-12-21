@@ -28,4 +28,28 @@ _G.GetResourceByFindIndex = function() return 'qb-weapons' end
 ok, err = pcall(dofile, 'server/compat/providers.lua')
 H.ok(not ok and tostring(err):find('provider conflict', 1, true), 'the retired qb-weapons controller cannot run beside its replacement')
 
+-- The image-path stubs carry the provided names on purpose and are started
+-- while kora_inventory is itself starting, so they must not count as conflicts.
+local metadata = {}
+_G.GetResourceMetadata = function(resource, key, index)
+    return metadata[resource] and metadata[resource][key] or nil
+end
+_G.GetResourceState = function() return 'starting' end
+for _, stub in ipairs({ 'ox_inventory', 'qb-inventory' }) do
+    metadata[stub] = { kora_inventory_image_stub = 'yes' }
+    _G.GetResourceByFindIndex = function() return stub end
+    ok, err = pcall(dofile, 'server/compat/providers.lua')
+    H.ok(ok, ('a %s image-path stub is not a provider conflict: %s'):format(stub, tostring(err)))
+    metadata[stub] = nil
+end
+
+_G.GetResourceByFindIndex = function() return 'ox_inventory' end
+ok, err = pcall(dofile, 'server/compat/providers.lua')
+H.ok(not ok and tostring(err):find('provider conflict', 1, true), 'an unmarked ox_inventory is still a conflict')
+
+metadata['qb-weapons'] = { kora_inventory_image_stub = 'yes' }
+_G.GetResourceByFindIndex = function() return 'qb-weapons' end
+ok, err = pcall(dofile, 'server/compat/providers.lua')
+H.ok(not ok and tostring(err):find('provider conflict', 1, true), 'the stub marker only exempts the two image-path names')
+
 H.finish()

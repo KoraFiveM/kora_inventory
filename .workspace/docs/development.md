@@ -13,7 +13,7 @@ Plain-Lua smoke tests in `.workspace/test/smoke/` run without a FiveM server. Ru
 bash .workspace/test/run.sh
 ```
 
-Contract names for the qb and ox identities are pinned in `.workspace/test/contracts/upstream.lua`. `python3 .workspace/test/exchange_database.py` is an optional database check for player exchanges (it starts a disposable socket-only MariaDB). Add a test whenever shared item or slot rules or public exports change.
+`.workspace/test/run.sh` also runs `node --test .workspace/test/image_links.test.js` (Node 18 or newer, set `NODE` to override), which covers the image-path stub helper `server/compat/image_links.js` against a temporary folder tree. Contract names for the qb and ox identities are pinned in `.workspace/test/contracts/upstream.lua`. `python3 .workspace/test/exchange_database.py` is an optional database check for player exchanges (it starts a disposable socket-only MariaDB). Add a test whenever shared item or slot rules or public exports change.
 
 `.workspace/test/smoke/access_policy.lua` reads the root `docs.md`, a legacy long-form page that is kept so that test keeps passing. The maintained documentation is this `docs/` folder.
 

@@ -11,6 +11,19 @@ local ox = assert(inventory.compat and inventory.compat.ox, 'ox compatibility mi
 -- falsely reports a conflict with our own alias. Enumerate real resources by
 -- their physical manifest names instead; provided identities are not entries
 -- in that list, while a separately ensured qb-inventory/ox_inventory folder is.
+--
+-- The optional image-path stubs (KoraFiveM/ox_inventory, KoraFiveM/qb-inventory)
+-- carry these physical names on purpose, so nui://<name>/... artwork URLs have
+-- a folder to resolve to. They hold no scripts, depend on kora_inventory and are
+-- started by server/compat/image_links.js, so they are not conflicts.
+local IMAGE_STUB_NAMES = { ['qb-inventory'] = true, ox_inventory = true }
+
+local function isImageStub(resource)
+    return IMAGE_STUB_NAMES[resource] == true
+        and type(GetResourceMetadata) == 'function'
+        and GetResourceMetadata(resource, 'kora_inventory_image_stub', 0) == 'yes'
+end
+
 local function conflicting(name)
     if
         type(GetNumResources) ~= 'function'
@@ -23,6 +36,9 @@ local function conflicting(name)
     for index = 0, GetNumResources() - 1 do
         local resource = GetResourceByFindIndex(index)
         if resource == name then
+            if isImageStub(resource) then
+                return false
+            end
             local state = GetResourceState(resource)
             return state == 'started' or state == 'starting'
         end

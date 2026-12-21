@@ -115,7 +115,9 @@ exports = exportsProxy
 
 for _, path in ipairs(serverScripts) do
     -- '@kora_sql/init.lua' is another resource; its Kora surface is mocked above.
-    if path:sub(1, 1) ~= '@' then
+    -- server/compat/image_links.js is Node (test/image_links.test.js covers it)
+    -- and registers no exports.
+    if path:sub(1, 1) ~= '@' and path:match('%.lua$') then
         currentFile = path
         dofile(path)
     end

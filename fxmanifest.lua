@@ -110,6 +110,12 @@ server_scripts {
     'server/compat/qb_callbacks.lua',
     'server/compat/ox.lua',
     'server/compat/providers.lua',
+    -- Optional image-path stubs (KoraFiveM/ox_inventory, KoraFiveM/qb-inventory):
+    -- the Lua log sink, then the Node helper that links this resource's artwork
+    -- into them and starts them. Node because Lua cannot create links; last so
+    -- the conflict check above has already run. See docs/compatibility.md.
+    'server/compat/image_stubs.lua',
+    'server/compat/image_links.js',
 }
 
 client_scripts {
